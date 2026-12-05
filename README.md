@@ -26,5 +26,5 @@ python -m venv .venv && .venv/bin/pip install -r requirements.txt
   generates them; re-copy to update
 - `img/logo/trace-logo.png` -- the full TRACE logo, kept at its old URL
   (<https://transparency-certified.github.io/img/logo/trace-logo.png>)
-- `legacy/` -- the previous Jekyll site, kept for reference and not built. Its
-  history is tagged `v1.0` (2023-01-13) through `v1.0.8` (2026-11-16).
+- The previous Jekyll site has been removed; it is preserved in the tags `v1.0`
+  (2023-01-13) through `v1.0.8` (2026-11-16).
