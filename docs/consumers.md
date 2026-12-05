@@ -15,27 +15,17 @@ A TRO can be verified on three levels:
 
 None of these checks requires re-running the code. A TRO comes with the declaration (`.jsonld`), its detached signature (`.sig`) and the timestamp response (`.tsr`); see the [example TRO file layout](how.md#tro-file-layout), and [TRO packages](https://transparency-certified.github.io/trace-specification/docs/tro-packages#package-contents) in the specification. In the commands below, `tro.jsonld` stands for the declaration.
 
-:::{note} Example: SIVACOR packages
-The SIVACOR examples on this page use a real package: the replication package [@Bleemer2026b] for "The Meritocratic Consensus and Stratification in Higher Education" [@Bleemer2026], downloaded from <https://doi.org/10.3886/E259616V1>. Like all packages verified by [SIVACOR](https://sivacor.org), it contains a `tro/` folder with the three files, and the authors' code, data and output in `project/`:
-
-![](#sivacor-layout)
-
-The `stdout` and `stderr` files are the console output of the run. All output shown below was produced on this package by a [worked example](../example/verify-sivacor.ipynb), a notebook run with `tro-utils` 0.5.4, the current version as of December 2026:
-
-![](#sivacor-versions)
-:::
-
-## Who signed it: checking the signature
-
 ::::{sidebar} Installing `tro-utils`
 
-```bash
+```{code} bash
+:class: trace-cmd
 pip install tro-utils
 ```
 
 or
 
-```bash
+```{code} bash
+:class: trace-cmd
 pipx install tro-utils
 ```
 
@@ -43,11 +33,25 @@ The signature check below needs `tro-utils` 0.5.3 or later.
 
 To keep a specific version apart from other Python software, install it into a virtual environment:
 
-```bash
+```{code} bash
+:class: trace-cmd
 python3 -m venv tro-venv
 tro-venv/bin/pip install tro-utils==0.5.4
 ```
 ::::
+
+:::{note} Example: SIVACOR packages
+The SIVACOR examples on this page use a real package: the replication package [@Bleemer2026b] for "The Meritocratic Consensus and Stratification in Higher Education" [@Bleemer2026], downloaded from <https://doi.org/10.3886/E259616V1>. Like all packages verified by [SIVACOR](https://sivacor.org), it contains a `tro/` folder with the three files, and the authors' code, data and output in `project/`:
+
+![](#sivacor-layout)
+
+The `stdout` and `stderr` files are the console output of the run. All output shown below was produced on this package by a [worked example](../example/verify-sivacor.ipynb), a notebook run with `tro-utils` 0.5.4, the current version as of December 2026. The commands are run from the top folder of the unpacked package:
+
+![](#sivacor-versions)
+:::
+
+## Who signed it: checking the signature
+
 
 The TRO contains a copy of the signer's public key (`trov:publicKey`), but that copy cannot be used to verify **who** signed it: anyone can sign a declaration with a key of their own and embed that key. To know that a TRO was signed by a given organization, check its signature against the key that organization publishes **outside** the TRO, and compare the key's fingerprint, not its name or e-mail address.
 
@@ -59,7 +63,8 @@ Do not check the signature solely with the key embedded in the TRO (`trov:public
 
 An organization can publish a machine-readable list of the keys it has signed with, and when. A consumer could download the list (`<trs-keys>.json`) and check the signature against that list:
 
-```bash
+```{code} bash
+:class: trace-cmd
 tro-utils verify-signature tro.jsonld --trs-keys <trs-keys>.json
 ```
 
@@ -68,6 +73,12 @@ The key list vouches for the key's fingerprint, so `tro-utils` can take the key 
 ::::{note} Example: SIVACOR signature check with `tro-utils`
 
 SIVACOR publishes its signing key, its fingerprint, and its key list on its [Signing key](https://docs.sivacor.org/keys) page.[^tro-util-versions]
+
+```{code} bash
+:class: trace-cmd
+curl -fsSO https://docs.sivacor.org/keys/sivacor-trs-keys.json
+tro-utils verify-signature tro/tro-6ace1f5f94d09ede0a87cf07.jsonld --trs-keys sivacor-trs-keys.json
+```
 
 ![](#sivacor-sig-tro-utils)
 
@@ -83,7 +94,8 @@ To use the published key file instead of the key in the TRO, download <https://d
 
 Without `tro-utils`, use `gpgv` with a keyring holding only the organization's key. This ensures that this key, and only this key, can be used to verify the signature.
 
-```bash
+```{code} bash
+:class: trace-cmd
 gpg --dearmor < <trs-key>.asc > trs-key.gpg
 gpgv --keyring ./trs-key.gpg tro.sig tro.jsonld
 ```
@@ -96,6 +108,13 @@ Compare the fingerprint `gpgv` prints with the one the TRS publishes. `Good sign
 
 ::::{note} Example: SIVACOR signature check with GnuPG
 
+```{code} bash
+:class: trace-cmd
+curl -fsSO https://docs.sivacor.org/keys/sivacor-trs.asc
+gpg --dearmor < sivacor-trs.asc > sivacor-trs.gpg
+gpgv --keyring ./sivacor-trs.gpg tro/tro-6ace1f5f94d09ede0a87cf07.sig tro/tro-6ace1f5f94d09ede0a87cf07.jsonld
+```
+
 ![](#sivacor-sig-gpgv)
 
 `gpgv` reports the signing time in the local time zone (here, UTC). Compare the fingerprint with the one on SIVACOR's [Signing key](https://docs.sivacor.org/keys) page.
@@ -105,10 +124,16 @@ Compare the fingerprint `gpgv` prints with the one the TRS publishes. `Good sign
 
 The trusted timestamp (the `.tsr` file) is checked with `tro-utils`:
 
-```bash
-$ tro-utils verify-timestamp tro.jsonld
-   ...
-   Verification: OK
+```{code} bash
+:class: trace-cmd
+tro-utils verify-timestamp tro.jsonld
+```
+
+which ends with
+
+```{code} text
+:class: trace-out
+Verification: OK
 ```
 
 ::::{sidebar}
@@ -121,7 +146,12 @@ This shows that the declaration and signature have not changed since they were t
 
 :::{note} Example: SIVACOR timestamp check
 
-Certificate paths are shortened:
+```{code} bash
+:class: trace-cmd
+tro-utils verify-timestamp tro/tro-6ace1f5f94d09ede0a87cf07.jsonld
+```
+
+yields (certificate paths shortened)
 
 ![](#sivacor-timestamp)
 
@@ -142,12 +172,14 @@ As of November 2026, an exception is the [World Bank Reproducible Research Repos
 
 The `verify-package` sub-command in `tro-utils`  checks a replication package (a directory or `.zip`) against the hashes stored in the TRO's arrangements. Without `-a`, every arrangement is tried; with `-a` and `-v`, a single arrangement is checked and differences are listed file by file. The latter is of interest when the focus is on the **final arrangement**, namely the one that is provided to a journal, or exported from a restricted environment. 
 
-```bash
+```{code} bash
+:class: trace-cmd
 tro-utils verify-package tro.jsonld <package>
 ```
 
-```bash
-$ tro-utils verify-package toy_tro.jsonld pkg -a arrangement/1 -v
+```{code} bash
+:class: trace-cmd
+tro-utils verify-package toy_tro.jsonld pkg -a arrangement/1 -v
 ```
 
 Note that it remains feasible in some cases (e.g., [restricted data environments](scenarios.md#scn1)) to also verify earlier arrangements, once access to the restricted data has been made available. 
@@ -186,13 +218,30 @@ In the example package, the authors used restricted College Board data, which th
 
 The first entry ensures confidentiality, others remove bulky files. 
 
+```{code} bash
+:class: trace-cmd
+tro-utils verify-package tro/tro-6ace1f5f94d09ede0a87cf07.jsonld project/
+```
+
 ![](#sivacor-verify-package)
 
 The TRO records three arrangements, linked by two performances. They can be listed with `tro-utils`, and their file counts and links read from the declaration with [`jq`](https://jqlang.org), a command-line JSON processor:
 
+```{code} bash
+:class: trace-cmd
+tro-utils --declaration tro/tro-6ace1f5f94d09ede0a87cf07.jsonld arrangement list
+jq -r '.["@graph"][0]["trov:hasArrangement"][] | "\(.["@id"]): \(.["trov:hasArtifactLocation"] | length) files"' tro/tro-6ace1f5f94d09ede0a87cf07.jsonld
+jq -r '.["@graph"][0]["trov:hasPerformance"][] | "\(.["@id"]): \(.["trov:accessedArrangement"]["trov:arrangement"]["@id"]) -> \(.["trov:contributedToArrangement"]["trov:arrangement"]["@id"]) (\(.["rdfs:comment"]))"' tro/tro-6ace1f5f94d09ede0a87cf07.jsonld
+```
+
 ![](#sivacor-arrangements)
 
 `arrangement/0` is the files as uploaded, including the restricted data; `arrangement/1` records the files after the code ran, which still includes the restricted data; and `arrangement/2` only lists the files after removing those matching `.sivacorignore`. Performance `trp/1`  is SIVACOR-specific, but illustrates how this can be implemented. Only `arrangement/2`, the releasable one, matches the downloaded package, as it should. Checking `arrangement/0` file by file shows what was removed, and what changed because the code ran:
+
+```{code} bash
+:class: trace-cmd
+tro-utils verify-package tro/tro-6ace1f5f94d09ede0a87cf07.jsonld project/ -a arrangement/0 -v
+```
 
 ![](#sivacor-verify-arr0)
 
