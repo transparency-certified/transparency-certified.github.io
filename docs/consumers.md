@@ -41,11 +41,18 @@ tro-venv/bin/pip install tro-utils==0.5.4
 ::::
 
 :::{note} Example: SIVACOR packages
+:class: dropdown
 The SIVACOR examples on this page use a real package: the replication package [@Bleemer2026b] for "The Meritocratic Consensus and Stratification in Higher Education" [@Bleemer2026], downloaded from <https://doi.org/10.3886/E259616V1>. Like all packages verified by [SIVACOR](https://sivacor.org), it contains a `tro/` folder with the three files, and the authors' code, data and output in `project/`:
 
 ![](#sivacor-layout)
 
 The `stdout` and `stderr` files are the console output of the run. All output shown below was produced on this package by a [worked example](../example/verify-sivacor.ipynb), a notebook run with `tro-utils` 0.5.4, the current version as of December 2026. The commands are run from the top folder of the unpacked package:
+
+```{code} bash
+:class: trace-cmd
+tro-utils --version
+gpgv --version | head -1
+```
 
 ![](#sivacor-versions)
 :::
@@ -71,6 +78,7 @@ tro-utils verify-signature tro.jsonld --trs-keys <trs-keys>.json
 The key list vouches for the key's fingerprint, so `tro-utils` can take the key itself from the TRO. It also checks the trusted timestamp, and assesses the validity of the key as at the time it was created: a TRO stays verifiable even after its key is retired. To take the key from the TRS's published key file instead of the TRO, add `--keyring <trs-key>.asc`.
 
 ::::{note} Example: SIVACOR signature check with `tro-utils`
+:class: dropdown
 
 SIVACOR publishes its signing key, its fingerprint, and its key list on its [Signing key](https://docs.sivacor.org/keys) page.[^tro-util-versions]
 
@@ -107,6 +115,7 @@ The `./` matters: without it, `gpgv` looks for the keyring in its own home direc
 Compare the fingerprint `gpgv` prints with the one the TRS publishes. `Good signature` means the declaration is exactly as it was signed; any change to it, down to a single byte, makes the check fail.
 
 ::::{note} Example: SIVACOR signature check with GnuPG
+:class: dropdown
 
 ```{code} bash
 :class: trace-cmd
@@ -145,6 +154,7 @@ A warning that a certificate "has expired" can also be ignored when the verifica
 This shows that the declaration and signature have not changed since they were timestamped. It does not show *who* signed them; that was already accomplished with the signature check. The timestamp is what keeps a TRO verifiable after the key that signed it is retired, or even revoked: it proves the signature existed while the key was still trustworthy. It also shows that the declaration was not made before or after that time, which may be important.
 
 :::{note} Example: SIVACOR timestamp check
+:class: dropdown
 
 ```{code} bash
 :class: trace-cmd
@@ -211,6 +221,7 @@ In some cases, authors may not have the ability to publish data, for privacy or 
 
 
 ::::{note} Example: SIVACOR package check, with files removed
+:class: dropdown
 
 In the example package, the authors used restricted College Board data, which they are not allowed to redistribute. SIVACOR lets authors list files to be removed after the run in a [`.sivacorignore` file](https://docs.sivacor.org/docs/step0-prepare/#excluding-files-from-final-package). The package's `project/.sivacorignore` reads:
 
