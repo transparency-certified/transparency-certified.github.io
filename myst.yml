@@ -99,6 +99,7 @@ site:
   template: book-theme
   options:
     logo: logo.png
+    logo_alt: "TRACE: Transparency Certified, home"
     favicon: favicon.ico
     folders: true
     hide_myst_branding: true
