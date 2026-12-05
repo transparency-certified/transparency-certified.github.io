@@ -1,0 +1,134 @@
+name: Jupyter Book (via myst) GitHub Pages Deploy
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+env:
+  # This is the organization site, served at the root of
+  # https://transparency-certified.github.io, as are the Cloudflare PR previews,
+  # so BASE_URL stays empty.
+  BASE_URL: ''
+  # Cloudflare Pages project that holds the PR previews (same pattern as
+  # trace-specification, which uses trace-specification-preview).
+  PREVIEW_PROJECT: transparency-certified-preview
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+      - uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Build HTML Assets
+        run: jupyter-book build --html
+      # The logo has been served at /img/logo/trace-logo.png since v1.0.8 and
+      # is linked from elsewhere; keep that URL working.
+      - name: Keep legacy static paths
+        run: cp -r img _build/html/
+      - name: Upload artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: './_build/html'
+
+      # PR previews go to Cloudflare Pages, not GitHub Pages, which only has room
+      # for one deployment (production, from master). Skipped for forked PRs: their
+      # runs cannot read secrets, and handing a Pages-write token to unreviewed
+      # code would be a bad trade for a preview.
+      - name: Check whether a preview can be deployed
+        id: canpreview
+        if: |
+          github.event_name == 'pull_request'
+          && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+        run: |
+          if [ "$HAS_TOKEN" = "true" ]; then
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID not set; skipping PR preview."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Creates the Pages project on first use; fails harmlessly once it exists.
+      - name: Ensure Cloudflare Pages preview project exists
+        if: steps.canpreview.outputs.ok == 'true'
+        continue-on-error: true
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages project create ${{ env.PREVIEW_PROJECT }} --production-branch=master
+
+      - name: Deploy PR preview to Cloudflare Pages
+        id: preview
+        if: steps.canpreview.outputs.ok == 'true'
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # `pr-N` never matches the production branch, so these are always
+          # preview deployments, and the alias URL stays stable for the life of
+          # the PR instead of changing on every push.
+          command: >-
+            pages deploy ./_build/html
+            --project-name=${{ env.PREVIEW_PROJECT }}
+            --branch=pr-${{ github.event.pull_request.number }}
+
+      # One comment per PR, rewritten in place on each push. Values go through
+      # env rather than being interpolated into the script.
+      - name: Publish preview link
+        if: steps.preview.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          URL: ${{ steps.preview.outputs.pages-deployment-alias-url || steps.preview.outputs.deployment-url }}
+        run: |
+          SHA="${{ github.event.pull_request.head.sha }}"
+          {
+            echo "📖 Site preview: $URL"
+          } >> "$GITHUB_STEP_SUMMARY"
+          gh pr comment "$PR" -R "$GITHUB_REPOSITORY" --edit-last --create-if-none \
+            --body "📖 **Site preview:** $URL
+
+          Built from commit \`${SHA:0:7}\`."
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: 'pages'
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Setup Pages
+        uses: actions/configure-pages@v3
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

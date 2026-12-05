@@ -1,1 +1,4 @@
 .jekyll-cache
+_build/
+.venv/
+venv/
