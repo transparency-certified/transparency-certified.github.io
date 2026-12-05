@@ -1,0 +1,2 @@
+# Tools used by verify-sivacor.ipynb, in addition to ../requirements-lock.txt.
+tro-utils==0.5.4
