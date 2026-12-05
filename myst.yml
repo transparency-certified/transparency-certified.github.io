@@ -65,17 +65,14 @@ project:
     - file: docs/applications.md
     - file: docs/providers.md
     - file: docs/consumers.md
-    - file: docs/contributing.md
-    - file: docs/funding.md
+    - url: 'https://transparency-certified.github.io/trace-specification/'
+      title: TRACE specification
+    - url: 'https://sivacor.org'
+      title: SIVACOR
     - title: Papers
       children:
         - url: 'https://doi.org/10.2218/ijdc.v19i1.1019'
           title: 'TROV: model and vocabulary (IJDC, 2025)'
-    - url: 'https://transparency-certified.github.io/trace-specification/'
-      title: TRACE specification
-    # Moved from transparency-certified/trace-specification (commit 9756cbd),
-    # its "TRACE Overview" section and docs/questions.md (trace-specification#44);
-    # About (with Funding, from Acknowledgements) and Initial progress are new.
     - title: Project inception
       children:
         - file: docs/inception/about.md
@@ -93,8 +90,8 @@ project:
         - file: docs/inception/candidates.md
         - file: docs/inception/initial-progress.md
         - file: docs/inception/glossary.md
-    - url: 'https://sivacor.org'
-      title: SIVACOR
+    - file: docs/contributing.md
+    - file: docs/funding.md
 site:
   template: book-theme
   options:

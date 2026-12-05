@@ -31,7 +31,7 @@ Example Trusted Research System.
 
 :::{figure} ../figs/trace-arrangements.png
 :width: 70%
-:alt: Two side-by-side views of arrangements, each listing files with their SHA-256 checksums before and after executing a workflow. On the left, results/sp500.png was already present before the run and is marked Unchanged after it, flagged with a red cross. On the right, results/sp500.png is absent before the run and marked Created after it, flagged with a green check mark. In both, data/sp500.csv and data/sp500.json are Created and the remaining files are Unchanged.
+:alt: Two side-by-side views of arrangements, each listing files with their SHA-256 checksums before and after executing a workflow. On the left, `results/sp500.png` was already present before the run and is marked Unchanged after it, flagged with a red cross. On the right, `results/sp500.png` is absent before the run and marked Created after it, flagged with a green check mark. In both, `data/sp500.csv` and `data/sp500.json` are Created and the remaining files are Unchanged.
 
 Arrangements of files across the workflow.
 :::
@@ -52,6 +52,48 @@ To tie these together in a formal [specification](https://transparency-certified
 - **C10** Vocabulary extensions ([extension guide](https://transparency-certified.github.io/trace-specification/docs/trov-extension-guide)).
 
 Because checksums are signed, we can tell whether code or data were modified, and what was redacted, by comparing manifests.
+
+(tro-file-layout)=
+## Example TRO file layout
+
+% Adapted from the TRACE specification, "TRO Packages"
+% (https://transparency-certified.github.io/trace-specification/docs/tro-packages),
+% TROV 0.1 draft. Keep in sync.
+
+A TRO, as distributed, is a small set of files. TRACE does not prescribe a directory structure or even an archive format; what it requires is the declaration and its signature. A common layout, used by current implementations that sign with GPG, looks like this:
+
+```text
+replication-package.zip
+├── tro/
+│   ├── tro-<id>.jsonld      declaration
+│   ├── tro-<id>.sig         signature (GPG, detached)
+│   └── tro-<id>.tsr         timestamp (RFC 3161 response)
+└── project/
+    └── ...                  research artifacts: code, data, output (optional)
+```
+
+(tro-declaration)=
+### Declaration (`.jsonld`)
+
+The TRO declaration is the authoritative record, written in JSON-LD using the [TROV vocabulary](https://transparency-certified.github.io/trace-specification/docs/trov-vocabulary). It describes the TRS that assembled the TRO and its capabilities, the arrangements of files with their SHA-256 hashes, the performances that transformed one arrangement into the next, and the warrant chain linking each performance attribute to a capability. When signing with GPG, it also carries the TRS's public key (`trov:publicKey`). See the [TRO declaration format](https://transparency-certified.github.io/trace-specification/docs/tro-declaration-format).
+
+(tro-signature)=
+### Signature (`.sig`)
+
+A detached signature over the declaration file, made with the TRS's private key. It covers the declaration byte for byte: any change to the declaration, including reformatting, invalidates it. Because the declaration lists the hash of every artifact, the signature also protects the artifacts. The signature shows that the declaration has not changed; to show *who* signed it, the signing key must be checked against a source outside the TRO, such as a key the TRS publishes (see [For consumers](consumers.md)).
+
+(tro-timestamp)=
+### Timestamp (`.tsr`)
+
+A [RFC 3161](https://www.rfc-editor.org/rfc/rfc3161) timestamp response from an independent timestamp authority (TSA). It proves that the declaration and its signature existed no later than the stated time. This is what keeps a TRO verifiable after the TRS retires, or even revokes, the key that signed it. The timestamp reflects when the declaration was signed, which may be later than the computation; execution times are recorded in the declaration itself.
+
+### Research artifacts
+
+The code, data and output described by the declaration may be included, here in `project/`, or held elsewhere, for instance when data cannot be redistributed. Artifacts are identified by their content hash, not their name or location, so they can be verified wherever they reside.
+
+### Other signing mechanisms
+
+TRACE does not prescribe the signing technology. A TRS that signs with X.509 certificates (CMS/PKCS #7) instead produces a single `.p7s` file that holds the signature, the certificate chain and the timestamp, in place of the `.sig` and `.tsr` files. See [TRO packages](https://transparency-certified.github.io/trace-specification/docs/tro-packages#package-contents) in the specification.
 
 ## Design choices
 
