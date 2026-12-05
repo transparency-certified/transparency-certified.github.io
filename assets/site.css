@@ -266,3 +266,15 @@ html.dark .trace-footer-logos img {
   border-radius: 0.4rem;
   box-sizing: content-box;
 }
+
+/* Embedded notebook outputs (docs/consumers.md embeds cells of
+   example/verify-sivacor.ipynb): a left bar in the colour of the
+   "attention"/warning admonitions, on their background, so terminal output
+   stands apart from the commands and prose around it. Uses the theme's
+   variables, so light and dark modes both follow the admonitions. */
+div[data-name="outputs-container"] {
+  border-left: 4px solid var(--myst-color-warning);
+  background: var(--myst-color-warning-bg);
+  border-radius: 0.25rem;
+  padding: 0.25rem 0.75rem;
+}

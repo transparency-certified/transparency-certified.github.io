@@ -180,19 +180,19 @@ In some cases, authors may not have the ability to publish data, for privacy or 
 
 ::::{note} Example: SIVACOR package check, with files removed
 
-The example package illustrates exactly this. Its authors used restricted College Board data, which they may not redistribute. SIVACOR lets authors list files to be removed after the run in a `.sivacorignore` file, using the same patterns as `.gitignore` (see [Excluding files from the final package](https://docs.sivacor.org/docs/step0-prepare/#excluding-files-from-final-package)). The package's `project/.sivacorignore` reads:
+In the example package, the authors used restricted College Board data, which they are not allowed to redistribute. SIVACOR lets authors list files to be removed after the run in a [`.sivacorignore` file](https://docs.sivacor.org/docs/step0-prepare/#excluding-files-from-final-package). The package's `project/.sivacorignore` reads:
 
 ![](#sivacor-sivacorignore)
 
-Only the first entry is about confidentiality; the others remove bulky files that the run created and that a replicator can recreate. SIVACOR lays out files into a `project/` directory, containing the authors' code and data, and the `tro/` directory, containing the TRO files. This is not required; other physical arrangements are possible.
+The first entry ensures confidentiality, others remove bulky files. 
 
 ![](#sivacor-verify-package)
 
-The TRO records three arrangements, linked by two performances:
+The TRO records three arrangements, linked by two performances. They can be listed with `tro-utils`, and their file counts and links read from the declaration with [`jq`](https://jqlang.org), a command-line JSON processor:
 
 ![](#sivacor-arrangements)
 
-`arrangement/0` holds the files as uploaded, including the restricted data; `arrangement/1` the files after the code ran; and `arrangement/2` the files left after removing those matching `.sivacorignore`. Only `arrangement/2`, the releasable one, matches the downloaded package, as it should. Checking `arrangement/0` file by file shows what was removed, and what changed because the code ran:
+`arrangement/0` is the files as uploaded, including the restricted data; `arrangement/1` records the files after the code ran, which still includes the restricted data; and `arrangement/2` only lists the files after removing those matching `.sivacorignore`. Performance `trp/1`  is SIVACOR-specific, but illustrates how this can be implemented. Only `arrangement/2`, the releasable one, matches the downloaded package, as it should. Checking `arrangement/0` file by file shows what was removed, and what changed because the code ran:
 
 ![](#sivacor-verify-arr0)
 
