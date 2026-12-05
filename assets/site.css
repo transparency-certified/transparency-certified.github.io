@@ -266,3 +266,20 @@ html.dark .trace-footer-logos img {
   border-radius: 0.4rem;
   box-sizing: content-box;
 }
+
+/* Command output: embedded notebook outputs (docs/consumers.md embeds cells of
+   example/verify-sivacor.ipynb) and code blocks with :class: trace-out get a
+   left bar in the colour of the "attention"/warning admonitions, on their
+   background. Commands (code blocks with :class: trace-cmd, otherwise normal
+   highlighted, copyable code) get a bar in the "note" colour. Theme variables,
+   so dark mode follows the admonitions. */
+div[data-name="outputs-container"],
+.trace-out {
+  border-left: 4px solid var(--myst-color-warning);
+  background: var(--myst-color-warning-bg);
+  border-radius: 0.25rem;
+  padding: 0.25rem 0.75rem;
+}
+.trace-cmd {
+  border-left: 4px solid var(--myst-color-info);
+}

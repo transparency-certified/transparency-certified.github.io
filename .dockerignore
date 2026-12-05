@@ -1,0 +1,4 @@
+# Only the requirements files are needed to build example/Dockerfile.
+*
+!requirements-lock.txt
+!example/requirements.txt
