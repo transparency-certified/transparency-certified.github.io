@@ -4,7 +4,7 @@ Source for the TRACE public website, <https://transparency-certified.github.io>,
 built with [MyST / Jupyter Book 2](https://mystmd.org) and deployed to GitHub
 Pages by `.github/workflows/deploy.yml`. Pull requests get a preview on
 Cloudflare Pages (needs the `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`
-secrets; skipped otherwise).
+secrets; skipped otherwise; see [`DEPLOY-PREVIEW.md`](DEPLOY-PREVIEW.md)).
 
 ## Build locally
 

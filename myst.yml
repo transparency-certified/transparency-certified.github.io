@@ -54,6 +54,7 @@ project:
     - legacy/**
     - generated/**
     - README.md
+    - DEPLOY-PREVIEW.md
     - _build/**
   toc:
     - file: docs/intro.md
