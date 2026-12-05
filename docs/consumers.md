@@ -128,7 +128,7 @@ Certificate paths are shortened:
 What matters is `Verification: OK`. The timestamp was issued by [FreeTSA](https://freetsa.org) on 13 October 2026, 12:46:52 UTC, using its current certificate. The first warning is a suggestion: with `tro-utils` 0.5.1, the version that created this TRO, the result is the same.
 :::
 
-## Checking integrity of the package
+## Was it manipulated? Checking integrity of the package
 
 The TRACE protocol is decentralized: No organization maintains a central registry of all packages created and sealed. So it is important to verify that none of its contents have been removed, added, or manipulated since the organization that created it handed it to the author.
 
