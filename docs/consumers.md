@@ -173,7 +173,7 @@ What matters is `Verification: OK`. The timestamp was issued by [FreeTSA](https:
 The TRACE protocol is decentralized: No organization maintains a central registry of all packages created and sealed. So it is important to verify that none of its contents have been removed, added, or manipulated since the organization that created it handed it to the author.
 
 ::::{note}
-It is currently the normal process for journals to receive replication packages directly from authors, or for authors to post them on their own Github or repository, not have them be provided from the organization running the code.
+It is currently the normal process for journals to receive replication packages directly from authors, or for authors to post them on their own GitHub or repository, rather than from the organization that ran the code.
 ::::
 
 ::::{sidebar}
