@@ -65,6 +65,10 @@ project:
     - file: docs/applications.md
     - file: docs/providers.md
     - file: docs/consumers.md
+    # Worked example behind the SIVACOR snippets on the consumers page: built and
+    # published (stored outputs, not executed), but not listed in the navigation.
+    - file: example/verify-sivacor.ipynb
+      hidden: true
     - url: 'https://transparency-certified.github.io/trace-specification/'
       title: TRACE specification
     - url: 'https://sivacor.org'
