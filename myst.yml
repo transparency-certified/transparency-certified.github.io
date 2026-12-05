@@ -1,0 +1,106 @@
+version: 1
+project:
+  title: "TRACE: Transparency Certified"
+  authors:
+    - id: vilhuber
+      name: Lars Vilhuber
+      affiliation: CU
+      orcid: 0000-0001-5733-8932
+      roles:
+        - Conceptualization
+        - Funding acquisition
+        - Methodology
+        - Investigation
+        - Writing – original draft
+        - Writing – review & editing
+    - id: willis
+      name: Craig Willis
+      affiliation: UIUC
+      orcid: 0000-0002-6148-7196
+    - id: kowalik
+      name: Kacper Kowalik
+      affiliation: UIUC
+      orcid: 0000-0003-1709-3744
+    - id: mcphillips
+      name: Timothy McPhillips
+      affiliation: UIUC
+      orcid: 0000-0002-8238-2449
+    - id: ludascher
+      name: Bertram Ludäscher
+      affiliation: UIUC
+      orcid: 0000-0001-9140-936X
+  # TRACE team members who are not authors of the site as a whole; referenced
+  # by id from the Project inception pages.
+  contributors:
+    - id: christian
+      name: Thu-Mai Christian
+      affiliation: UNC
+      orcid: 0000-0002-3658-9692
+  affiliations:
+    - id: CU
+      institution: Cornell University
+      ror: 05bnh6r87
+    - id: UIUC
+      institution: University of Illinois at Urbana-Champaign
+      ror: 047426m28
+    - id: UNC
+      institution: University of North Carolina at Chapel Hill
+      ror: 0130frc33
+  license: CC-BY-NC-4.0
+  github: transparency-certified/transparency-certified.github.io
+  bibliography:
+    - references.bib
+  exclude:
+    - legacy/**
+    - generated/**
+    - README.md
+    - DEPLOY-PREVIEW.md
+    - _build/**
+  toc:
+    - file: docs/intro.md
+    - title: Themes
+      children:
+        - file: docs/why.md
+        - file: docs/how.md
+        - file: docs/design.md
+        - file: docs/scenarios.md
+    - file: docs/applications.md
+    - file: docs/providers.md
+    - file: docs/contributing.md
+    - file: docs/funding.md
+    - title: Papers
+      children:
+        - url: 'https://doi.org/10.2218/ijdc.v19i1.1019'
+          title: 'TROV: model and vocabulary (IJDC, 2025)'
+    - url: 'https://transparency-certified.github.io/trace-specification/'
+      title: TRACE specification
+    # Moved from transparency-certified/trace-specification (commit 9756cbd),
+    # its "TRACE Overview" section and docs/questions.md (trace-specification#44);
+    # About (with Funding, from Acknowledgements) and Initial progress are new.
+    - title: Project inception
+      children:
+        - file: docs/inception/about.md
+        - file: docs/inception/motivation.md
+        - file: docs/inception/overview.md
+        - file: docs/inception/questions.md
+        - file: docs/inception/users.md
+        - file: docs/inception/barriers.md
+        - file: docs/inception/case-profiles.md
+          children:
+            - file: docs/inception/case-profiles/rdc.md
+            - file: docs/inception/case-profiles/bplim.md
+            - file: docs/inception/case-profiles/twitter.md
+            - file: docs/inception/case-profiles/ipums.md
+        - file: docs/inception/candidates.md
+        - file: docs/inception/initial-progress.md
+        - file: docs/inception/glossary.md
+    - url: 'https://sivacor.org'
+      title: SIVACOR
+site:
+  template: book-theme
+  options:
+    logo: logo.png
+    favicon: favicon.ico
+    folders: true
+    hide_myst_branding: true
+    style: assets/site.css
