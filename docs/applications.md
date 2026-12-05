@@ -18,12 +18,14 @@ The published articles, their replication packages, and the TROs they contain:
 
 :::{figure} ../figs/sivacor-flowchart-simple.png
 :width: 70%
+:alt: Flowchart of a SIVACOR job. Authenticate, then job submission, then run job in a container built from a container image. The run feeds job monitoring and a report of success or failure; the report also feeds job monitoring and leads to downloading the TRO.
 
 SIVACOR flowchart.
 :::
 
 :::{figure} ../figs/sivacor-completed-run.png
 :width: 70%
+:alt: Screenshot of the SIVACOR web interface after a submission has finished with status Success. The job log lists the steps: creating the workspace, recording arrangements with the TRO utilities, executing the workflow, recording the performance, signing, and uploading the replication package. Download buttons are offered for the TRS signature, TRO declaration, trusted timestamp, run output log, run error log and replicated package.
 
 A completed SIVACOR run.
 :::
@@ -62,6 +64,7 @@ $ tro-utils verify-package toy_tro.jsonld pkg -a arrangement/1 -v
 
 :::{figure} ../figs/tro-verify.png
 :width: 90%
+:alt: Two terminal sessions. (a) Verified TRO: tro-utils verify-package confirms that arrangement/1 matches the package contents of pkg, and verify-timestamp reports Verification OK for the RFC 3161 timestamp and GPG signature. (b) Modified output detected: the same verify-package command fails with Mismatched Files Found, listing table1.csv with expected hash sha256:64f98a5ad and actual hash sha256:fce44385e.
 
 Verifying a TRO with `tro-utils`: (a) the package matches the signed arrangement; (b) a modified output file is detected.
 :::

@@ -6,6 +6,7 @@ Consider the generic workflow when data are confidential. A researcher is given 
 
 :::{figure} ../figs/TRACE-before.png
 :width: 70%
+:alt: Diagram of a restricted-data workflow in three stages. Stage 1 holds restricted data and code. Step (a), shown as gears, runs the code. Stage 2 holds restricted data, code and results. Step (b), shown as a magnifying glass, is a review. Stage 3 holds code and results, with the restricted data crossed out.
 
 Generic workflow when data are confidential.
 :::
@@ -21,12 +22,14 @@ To make this a TRACE-compliant *Trusted Research System* (TRS), we add a few com
 
 :::{figure} ../figs/TRACE-generic.png
 :width: 70%
+:alt: The same three-stage workflow, now labelled Transparent Research System (TRS). Each file stage carries a checksum (a2e45c, 1fa5ee, 9f58a1); the run step records its environment (Stata, 32GB, 8 CPU, 08:11:35) and the review step records the disclosure rules applied (Policy A, Policy B). Everything is enclosed in a TRO box with a TRACE certification seal.
 
 Example Trusted Research System.
 :::
 
 :::{figure} ../figs/trace-arrangements.png
 :width: 70%
+:alt: Two side-by-side views of arrangements, each listing files with their SHA-256 checksums before and after executing a workflow. On the left, results/sp500.png was already present before the run and is marked Unchanged after it, flagged with a red cross. On the right, results/sp500.png is absent before the run and marked Created after it, flagged with a green check mark. In both, data/sp500.csv and data/sp500.json are Created and the remaining files are Unchanged.
 
 Arrangements of files across the workflow.
 :::

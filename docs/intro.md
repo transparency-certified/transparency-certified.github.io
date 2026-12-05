@@ -3,7 +3,7 @@ title: "TRACE: Transparency Certified"
 site:
   hide_toc: true
   hide_outline: true
-  hide_title_block: true
+  hide_title_block: false
   hide_footer_links: true
 ---
 
@@ -14,7 +14,7 @@ Transparency Certified
 ## Certify the run, not only the result
 
 ```{image} ../figs/org/trace-bg.jpg
-:alt: ""
+:alt: Blurred teal and white lights on a dark background
 :class: trace-hero-bg
 ```
 
@@ -32,7 +32,7 @@ Photo by [Jan Huber](https://unsplash.com/@jan_huber) on [Unsplash](https://unsp
 
 Reproducibility cannot scale if every check means re-running the code. Data may be restricted, computing resources may be expensive, and resources may disappear. TRACE offers a different route: a  verifiable record of how results were originally computed, issued by organizations that stand behind the process they control, with decentralized and flexible preservation.
 
-![The same workflow as a TRACE-compliant Trusted Research System.](../figs/TRACE-generic.png)
+![Diagram of a Transparent Research System (TRS): restricted data and code are run (computing environment: Stata, 32GB, 8 CPU) to produce results, which pass disclosure review (Policy A, Policy B) before release. Each stage is fingerprinted (a2e45c, 1fa5ee, 9f58a1), the restricted data are excluded from the released files, and the whole record is packaged as a TRO with TRACE certification.](../figs/TRACE-generic.png)
 
 +++ {"kind": "centered"}
 
@@ -49,7 +49,7 @@ TRACE does not rely on an authors' claims. TRACE asks which system ran the code,
 :link: why.md
 
 ```{image} ../figs/icons/magnifying-glass-chart.svg
-:alt: ""
+:alt: Icon: magnifying glass over a chart
 :class: trace-tile-icon
 ```
 
@@ -62,7 +62,7 @@ Despite advances in open science, many studies rely on data that legitimately ca
 :link: how.md
 
 ```{image} ../figs/icons/gears.svg
-:alt: ""
+:alt: Icon: gears
 :class: trace-tile-icon
 ```
 
@@ -75,7 +75,7 @@ Arrangements, performances, systems, and a signed Transparent Research Object.
 :link: design.md
 
 ```{image} ../figs/icons/compass-drafting.svg
-:alt: ""
+:alt: Icon: drafting compass
 :class: trace-tile-icon
 ```
 
@@ -88,7 +88,7 @@ Organizations certify; TRACE specifies what, not how. There are many right ways 
 :link: scenarios.md
 
 ```{image} ../figs/icons/route.svg
-:alt: ""
+:alt: Icon: route between two points
 :class: trace-tile-icon
 ```
 
@@ -101,7 +101,7 @@ Journals, universities, data centers, verifiers, transient resources, AI. Explor
 :link: applications.md
 
 ```{image} ../figs/icons/flask.svg
-:alt: ""
+:alt: Icon: laboratory flask
 :class: trace-tile-icon
 ```
 
@@ -114,7 +114,7 @@ TRACE is early in the lifecycle, but is being actively implemented: SIVACOR in u
 :link: providers.md
 
 ```{image} ../figs/icons/screwdriver-wrench.svg
-:alt: ""
+:alt: Icon: screwdriver and wrench
 :class: trace-tile-icon
 ```
 
@@ -144,15 +144,15 @@ Want to get involved? See [Contributing](contributing.md) for how to join the co
 :class: trace-footer-logos
 
 ```{image} ../figs/org/UoI_wordmark.png
-:alt: University of Illinois wordmark
+:alt: University of Illinois Urbana-Champaign
 ```
 
 ```{image} ../figs/org/Cornell_wordmark.svg
-:alt: Cornell University wordmark
+:alt: Cornell University
 ```
 
 ```{image} ../figs/org/UNC_wordmark.png
-:alt: University of North Carolina wordmark
+:alt: University of North Carolina at Chapel Hill
 ```
 
 ::::
@@ -166,3 +166,9 @@ Copyright © TRAnsparency CErtified (TRACE). Site content licensed under [CC BY-
 <!-- Hero image, university wordmarks and footer text: copied from the TRACE org homepage,
      https://github.com/transparency-certified/transparency-certified.github.io (img/, _includes/footer.html).
      Hero photo by Jan Huber on Unsplash. -->
+<!-- Accessibility: decorative images (hero photo, tile icons) carry short alt
+     text on purpose. MyST drops an empty alt, leaving the <img> with none
+     (a WCAG 1.1.1 failure), and `:alt: ""` is emitted as two literal quote
+     characters that screen readers announce. The page title block is shown
+     (hide_title_block: false) so the page has an <h1>; assets/site.css hides
+     it visually and removes the block's other controls. -->

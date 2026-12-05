@@ -93,6 +93,33 @@ html.dark .trace-tiles .trace-tile-icon img {
   margin-bottom: 0.5rem !important;
 }
 
+/* Landing page (docs/intro.md): keep the page title as the page's <h1> for
+   screen readers and document outline (WCAG 1.3.1, 2.4.6), but hide it
+   visually; the hero carries the visible heading. The title block's other
+   controls (edit link, downloads, authors) are removed outright so that no
+   invisible element can take keyboard focus. Scoped with :has() to the page
+   that contains the hero, since the theme gives pages no per-page class. */
+article:has(.trace-hero) .myst-fm-block-header,
+article:has(.trace-hero) .myst-fm-authors-affiliations {
+  display: none !important;
+}
+article:has(.trace-hero) .myst-fm-block {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+article:has(.trace-hero) .myst-fm-block-title {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
 /* Hero (first block): the TRACE org homepage's header photo behind the
    tagline. The photo is an <img> in the block, stretched behind the text,
    since a url() in this stylesheet would not resolve to a built asset.
@@ -118,7 +145,9 @@ html.dark .trace-tiles .trace-tile-icon img {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.6));
+  /* Dark enough that the smallest white text (16px eyebrow) keeps at least
+     4.5:1 against the brightest parts of the photo (WCAG 1.4.3). */
+  background: linear-gradient(rgba(0, 0, 0, 0.58), rgba(0, 0, 0, 0.66));
   z-index: -1;
 }
 .trace-hero .myst-landing-centered-inner {
@@ -150,7 +179,6 @@ html.dark .trace-tiles .trace-tile-icon img {
   right: 0.75rem;
   bottom: 0.4rem;
   font-size: 0.7rem;
-  opacity: 0.75;
 }
 .trace-hero .trace-hero-credit p {
   font-size: 0.7rem !important;
@@ -163,6 +191,18 @@ html.dark .trace-tiles .trace-tile-icon img {
   .trace-hero .myst-landing-centered-heading {
     font-size: 2rem !important;
   }
+}
+
+/* Buttons ({button} role): the theme's primary blue (#3b82f6) gives white
+   16px bold text only 3.7:1; use darker blues for at least 4.5:1 (WCAG 1.4.3). */
+a.button,
+button.button,
+cite.button a,
+span.button {
+  background-color: #2563eb !important;
+}
+:is(a.button, button.button, cite.button a, span.button):hover {
+  background-color: #1d4ed8 !important;
 }
 
 /* Intro with the workflow diagram, right after the hero. */
