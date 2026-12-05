@@ -61,10 +61,10 @@ project:
       children:
         - file: docs/why.md
         - file: docs/how.md
-        - file: docs/design.md
         - file: docs/scenarios.md
     - file: docs/applications.md
     - file: docs/providers.md
+    - file: docs/consumers.md
     - file: docs/contributing.md
     - file: docs/funding.md
     - title: Papers

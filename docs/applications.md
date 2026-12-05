@@ -48,23 +48,4 @@ Collaborators at the Banco de Portugal (BPLIM), working from early TRACE specifi
 
 ## Verifying a TRO
 
-With `tro-utils`, a consumer can check a TRO's timestamp and signature, and check a replication package against the hashes in an arrangement.
-
-```bash
-$ tro-utils --declaration sample_tro.jsonld verify-timestamp
-   ...
-   Verification: OK
-```
-
-The `verify-package` command verifies a replication package (a directory or `.zip`) against the hashes stored in an arrangement. The figure below shows real `tro-utils` output for a toy package: first unmodified, then after a single number in an output table was changed (script in `tools/tro-verify-figure/`).
-
-```bash
-$ tro-utils verify-package toy_tro.jsonld pkg -a arrangement/1 -v
-```
-
-:::{figure} ../figs/tro-verify.png
-:width: 90%
-:alt: Two terminal sessions. (a) Verified TRO: tro-utils verify-package confirms that arrangement/1 matches the package contents of pkg, and verify-timestamp reports Verification OK for the RFC 3161 timestamp and GPG signature. (b) Modified output detected: the same verify-package command fails with Mismatched Files Found, listing table1.csv with expected hash sha256:64f98a5ad and actual hash sha256:fce44385e.
-
-Verifying a TRO with `tro-utils`: (a) the package matches the signed arrangement; (b) a modified output file is detected.
-:::
+How to check a TRO's signature, timestamp and package contents, with `tro-utils` or GnuPG, is described in [For consumers](consumers.md).
