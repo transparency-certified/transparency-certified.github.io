@@ -192,7 +192,7 @@ tro-utils verify-package tro.jsonld <package>
 tro-utils verify-package toy_tro.jsonld pkg -a arrangement/1 -v
 ```
 
-Note that it remains feasible in some cases (e.g., [restricted data environments](scenarios.md#scn1)) to also verify earlier arrangements, once access to the restricted data has been made available. 
+Note that it remains feasible in some cases (e.g., [restricted data environments](why.md#scn1)) to also verify earlier arrangements, once access to the restricted data has been made available. 
 
 ### When the package is fine
 
