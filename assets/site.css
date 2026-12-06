@@ -20,7 +20,9 @@
   margin-top: 0.25rem;
   margin-bottom: 0.25rem;
 }
-.trace-tiles .myst-card strong {
+/* Only the title (the card's first paragraph) is a block; emphasis in the
+   body text stays inline. */
+.trace-tiles .myst-card p:first-of-type > strong {
   display: block;
   font-size: 1.1rem;
   margin-top: 0.25rem;

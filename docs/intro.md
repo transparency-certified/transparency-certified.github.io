@@ -38,7 +38,7 @@ Reproducibility cannot scale if every check means re-running the code. Data may 
 
 ## Explore
 
-TRACE does not rely on an authors' claims. TRACE asks which system ran the code, what it could enforce, and who vouches for it. A trust chain is built based on the verifiable records issued by the participating systems.
+Many studies rely on data that cannot be published, and re-running is often impossible. Running on a laptop is not credible.  TRACE does not rely on an authors' claims. TRACE asks which system ran the code, what it could enforce, and who vouches for it. A trust chain is built based on the verifiable records issued by the  systems that have adopted TRACE.
 
 :::::{div}
 :class: trace-tiles
@@ -55,7 +55,7 @@ TRACE does not rely on an authors' claims. TRACE asks which system ran the code,
 
 **Why TRACE**
 
-Despite advances in open science, many studies rely on data that legitimately cannot be published, and **re-running is often impossible**. Running on a laptop is **not credible**. Explore the scenarios for which TRACE provides a **solution**: restricted access data, transient resources, AI, journal reproducibility.
+Explore the scenarios for which TRACE provides a solution: restricted access data, transient resources, AI, journal reproducibility.
 :::
 
 :::{card}
