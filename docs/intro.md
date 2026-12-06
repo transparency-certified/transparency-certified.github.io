@@ -162,13 +162,13 @@ Copyright © TRAnsparency CErtified (TRACE). Site content licensed under [CC BY-
 
 :::::
 
-<!-- Icons: Font Awesome Free 6.5.2 (CC BY 4.0), https://fontawesome.com -->
-<!-- Hero image, university wordmarks and footer text: copied from the TRACE org homepage,
-     https://github.com/transparency-certified/transparency-certified.github.io (img/, _includes/footer.html).
-     Hero photo by Jan Huber on Unsplash. -->
-<!-- Accessibility: decorative images (hero photo, tile icons) carry short alt
-     text on purpose. MyST drops an empty alt, leaving the <img> with none
-     (a WCAG 1.1.1 failure), and `:alt: ""` is emitted as two literal quote
-     characters that screen readers announce. The page title block is shown
-     (hide_title_block: false) so the page has an <h1>; assets/site.css hides
-     it visually and removes the block's other controls. -->
+% Icons: Font Awesome Free 6.5.2 (CC BY 4.0), https://fontawesome.com
+% Hero image, university wordmarks and footer text: copied from the TRACE org homepage,
+% https://github.com/transparency-certified/transparency-certified.github.io (img/, _includes/footer.html).
+% Hero photo by Jan Huber on Unsplash.
+% Accessibility: decorative images (hero photo, tile icons) carry short alt
+% text on purpose. MyST drops an empty alt, leaving the <img> with none
+% (a WCAG 1.1.1 failure), and `:alt: ""` is emitted as two literal quote
+% characters that screen readers announce. The page title block is shown
+% (hide_title_block: false) so the page has an <h1>; assets/site.css hides
+% it visually and removes the block's other controls.
