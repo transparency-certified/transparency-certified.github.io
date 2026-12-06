@@ -61,8 +61,8 @@ project:
       children:
         - file: docs/why.md
         - file: docs/how.md
-        - file: docs/scenarios.md
     - file: docs/applications.md
+    - file: docs/researchers.md
     - file: docs/providers.md
     - file: docs/consumers.md
     # Worked example behind the SIVACOR snippets on the consumers page: built and

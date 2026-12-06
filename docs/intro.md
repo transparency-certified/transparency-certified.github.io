@@ -53,9 +53,9 @@ TRACE does not rely on an authors' claims. TRACE asks which system ran the code,
 :class: trace-tile-icon
 ```
 
-**Why TRACE**
+**Why TRACE and scenarios**
 
-Despite advances in open science, many studies rely on data that legitimately cannot be published, and re-running is often impossible.
+Despite advances in open science, many studies rely on data that legitimately cannot be published, and re-running is often impossible. Explore the scenarios TRACE was designed for: data centers, universities, journals, verifiers, transient resources, AI.
 :::
 
 :::{card}
@@ -72,19 +72,6 @@ Arrangements, performances, systems, and a signed Transparent Research Object. O
 :::
 
 :::{card}
-:link: scenarios.md
-
-```{image} ../figs/icons/route.svg
-:alt: Icon: route between two points
-:class: trace-tile-icon
-```
-
-**Scenarios**
-
-Journals, universities, data centers, verifiers, transient resources, AI. Explore scenarios that TRACE was designed for.
-:::
-
-:::{card}
 :link: applications.md
 
 ```{image} ../figs/icons/flask.svg
@@ -95,6 +82,19 @@ Journals, universities, data centers, verifiers, transient resources, AI. Explor
 **Applications**
 
 TRACE is early in the lifecycle, but is being actively implemented: SIVACOR in use at journals, REX in use at central banks.
+:::
+
+:::{card}
+:link: researchers.md
+
+```{image} ../figs/icons/compass-drafting.svg
+:alt: Icon: drafting compass
+:class: trace-tile-icon
+```
+
+**For researchers**
+
+How can authors use TRACE-compliant systems to show how their results were produced? (Placeholder: coming soon.)
 :::
 
 :::{card}

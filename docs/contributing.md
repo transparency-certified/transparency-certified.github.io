@@ -29,7 +29,7 @@ Most contributions start with a GitHub issue: describe the question, the problem
 : Command-line tools to create, sign and verify Transparent Research Objects (TROs). Report bugs, share TROs that fail to verify, or contribute support for additional systems. See also [For providers](providers.md).
 
 [Other repositories](https://github.com/transparency-certified/)
-: The source of this site is [transparency-certified.github.io](https://github.com/transparency-certified/transparency-certified.github.io); other TRACE projects are in the GitHub organization. Corrections, additional [scenarios](scenarios.md) and [applications](applications.md) are welcome as issues there.
+: The source of this site is [transparency-certified.github.io](https://github.com/transparency-certified/transparency-certified.github.io); other TRACE projects are in the GitHub organization. Corrections, additional [scenarios](why.md#scenarios) and [applications](applications.md) are welcome as issues there.
 
 ## Implement TRACE
 
