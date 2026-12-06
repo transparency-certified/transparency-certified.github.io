@@ -80,7 +80,7 @@ The key list vouches for the key's fingerprint, so `tro-utils` can take the key 
 ::::{note} Example: SIVACOR signature check with `tro-utils`
 :class: dropdown
 
-SIVACOR publishes its signing key, its fingerprint, and its key list on its [Signing key](https://docs.sivacor.org/keys) page.[^tro-util-versions]
+SIVACOR publishes its signing key, its fingerprint, and its key list on its [Signing key](https://docs.sivacor.org/docs/keys/) page.[^tro-util-versions]
 
 ```{code} bash
 :class: trace-cmd
@@ -126,7 +126,7 @@ gpgv --keyring ./sivacor-trs.gpg tro/tro-6ace1f5f94d09ede0a87cf07.sig tro/tro-6a
 
 ![](#sivacor-sig-gpgv)
 
-`gpgv` reports the signing time in the local time zone (here, UTC). Compare the fingerprint with the one on SIVACOR's [Signing key](https://docs.sivacor.org/keys) page.
+`gpgv` reports the signing time in the local time zone (here, UTC). Compare the fingerprint with the one on SIVACOR's [Signing key](https://docs.sivacor.org/docs/keys/) page.
 ::::
 
 ## When it was signed: checking the timestamp
