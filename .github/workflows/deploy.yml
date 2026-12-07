@@ -46,6 +46,12 @@ jobs:
       # is linked from elsewhere; keep that URL working.
       - name: Keep legacy static paths
         run: cp -r img _build/html/
+      # PR builds are published as Cloudflare Pages previews, so every page
+      # carries a dismissable banner saying so, stamped with the build time.
+      # Not run for the live site, and after the artifact for it is built.
+      - name: Inject preview banner
+        if: github.event_name == 'pull_request'
+        run: python scripts/inject_preview_banner.py "$(date -u '+%Y-%m-%d %H:%M UTC')"
       - name: Upload artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
