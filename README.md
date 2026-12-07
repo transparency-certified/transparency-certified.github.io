@@ -28,7 +28,9 @@ workflow, `requirements-lock.txt` and `example/Dockerfile` together.
 - `docs/` -- pages (`intro.md` is the landing page); `docs/inception/` holds the
   project-inception pages moved from
   [trace-specification](https://github.com/transparency-certified/trace-specification) (#7, trace-specification#44)
-- `example/` -- `verify-sivacor.ipynb`, the worked example whose stored outputs
+- `example/` -- `provider-tutorial.md`, the tutorial linked from "For
+  providers" (published, not in the navigation), with its `zenodo_upload.py`;
+  `verify-sivacor.ipynb`, the worked example whose stored outputs
   the "For consumers" page embeds (published, not in the navigation; not
   executed by CI), and the `Dockerfile` for the CI-equivalent environment
 - `figs/`, `assets/site.css`, `logo.png`, `favicon.ico`, `references.bib`
