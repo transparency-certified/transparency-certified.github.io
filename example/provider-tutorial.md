@@ -1,9 +1,9 @@
 # TRACE Sample Implementation
 
-:::{admonition} Pre-release Example
+:::{admonition} What has been tested
 :class: warning
 
-This example was created using a **pre-release version** of TRACE/TROV. References within this page may not point to current (versioned) pages. An update to this example is pending.
+The commands on this page were run in December 2026 on Ubuntu 24.04 (in a container) with `tro-utils` 0.5.5. The upload to Zenodo was only run against a local stand-in, not against Zenodo itself, and Docker was not installed on a separate (non-container) system. The linked TROV demo reports predate the current specification.
 
 :::
 
@@ -24,18 +24,22 @@ Throughout, we will provide a running example for a functional sample server.
 
 The example assumes that you have a system running **Ubuntu 24.04 LTS**.  We assume that you can execute commands as the `root` user via `sudo`. We recommend that you create a dedicated user for running the TRACE Server. In our example we will use the username `ubuntu`.
 
-You could run this in a virgin Ubuntu 24.04 container:
+You could run this in a fresh Ubuntu 24.04 container. On your own computer, start the container, add `sudo` (the image does not include it), and open a shell as the user `ubuntu`:
 
 ```bash
 mkdir trace-test
 cd trace-test
-docker run -p 5000:5000 -v $(pwd):/project -w /project -u ubuntu -it --rm ubuntu:24.04
+docker run -d --name trace-test -p 5000:5000 -v "$(pwd)":/project -w /project ubuntu:24.04 sleep infinity
+docker exec trace-test bash -c 'apt update && apt install -y sudo && echo "ubuntu ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/ubuntu && chmod 0440 /etc/sudoers.d/ubuntu'
+docker exec -it -u ubuntu trace-test bash
 ```
+
+The user `ubuntu` in the container has user ID 1000 and must be able to write to the `trace-test` directory. When you are done, remove the container with `docker rm -f trace-test`.
 
 Before you begin, you need to have the following installed on your system:
 
 - [GPG](https://gnupg.org/)
-- [Python 3.8+](https://www.python.org/)
+- [Python 3.12+](https://www.python.org/)
 
 You can do this by running the following commands:
 
@@ -43,6 +47,8 @@ You can do this by running the following commands:
 sudo apt update
 sudo apt install -y gnupg python3
 ```
+
+In a fresh container, the installation may ask for your geographic area and time zone; answer, and it continues.
 
 :::
 
@@ -65,6 +71,7 @@ These should be permanently associated with a system, and can be used for multip
 To generate a GPG key pair, run the following command:
 
 ```bash
+export GPG_TTY=$(tty)     # lets GPG ask for the passphrase in this terminal
 gpg --full-generate-key
 ```
 
@@ -135,6 +142,8 @@ export GPG_FINGERPRINT="9A5209A464B9E0CFCCD108C96FB96730E419869C"
 export GPG_PASSPHRASE="s3cr3tkey"
 ```
 
+Use your own fingerprint, then load the settings into your current shell with `source ~/.bashrc`.
+
 :::
 
 
@@ -149,11 +158,21 @@ The TRACE "server" environment is where the workflow is executed. This will depe
 :::{admonition} Example: setting up
 :class: note
 
-Our example relies on R and Python for data processing, Docker for workflow execution, and `git` for accessing user contributed code that we are going to run. 
+Our example relies on R and Python for data processing, Docker for workflow execution, `git` for accessing user contributed code that we are going to run, and `zip` for archiving it.
 
 ```bash
-sudo apt install -y git python3-pip python3-venv docker.io docker-buildx
+sudo apt install -y git zip python3-pip python3-venv
 ```
+
+R runs inside a Docker image, so it does not need to be installed. If you are not using the container described above, also install Docker, and allow your user to use it:
+
+```bash
+sudo apt install -y docker.io docker-buildx
+sudo usermod -aG docker $USER
+newgrp docker
+```
+
+If you are using the container, you will run the two Docker steps on your own computer instead (see [Executing defined workflow](#executing-workflow)).
 
 :::
 
@@ -195,14 +214,11 @@ Your prompt will switch to `(trs-env)`. For convenience, we omit it here.
 pip install tro-utils       # Install tro-utils
 ```
 
-The output should be somewhat like this:
+The last line of the output should be somewhat like this:
 
-```bash
-Successfully installed Click-8.1.8 MarkupSafe-3.0.2 certifi-2025.1.31 cffi-1.17.1 charset-normalizer-3.4.1 cryptography-44.0.2 graphviz-0.20.3 idna-3.10 jinja2-3.1.6 pyasn1-0.6.1 pyasn1-modules-0.4.2 pycparser-2.22 python-dateutil-2.9.0.post0 python-gnupg-0.5.4 python-magic-0.4.27 requests-2.32.3 rfc3161ng-2.1.3 six-1.17.0 tro-utils-0.1.0 urllib3-2.4.0
-ubuntu@b3fabd1971c7:/project# 
+```text
+Successfully installed ... tro-utils-0.5.5 ...
 ```
-
-
 
 :::
 
@@ -217,7 +233,7 @@ The TRACE System Certificate is expressed in structured language that describe a
   [transparency questions](https://transparency-certified.github.io/docs/inception/questions/)).
 
 
-:::{margin} The **`trs.jsonld** here is very simple. 
+:::{margin} The `trs.jsonld` here is very simple. 
 :class: note
 A more complete list of possible capabilities is listed in the [sample `trs.jsonld`](https://github.com/transparency-certified/trov-demos/blob/main/exports/trs.jsonld), see also its rendering in the [TRS Report](https://transparency-certified.github.io/trov-demos/demo/02-tro-examples/03-skope-lbda-processing/products/report_trs.html).
 :::
@@ -225,31 +241,30 @@ A more complete list of possible capabilities is listed in the [sample `trs.json
 :::{admonition} Example: Creating a TRS description
 :class: note
 
-Create `$TRS_LOCATION` with the following content:
+Create `$TRS_LOCATION`. The shell fills in your key fingerprint from `$GPG_FINGERPRINT`:
 
-```json
-  {
-    "rdfs:comment": "TRS that can monitor netowork accesses or provide Internet isolation",
-    "trov:hasCapability": [
-      {
-        "@id": "trs/capability/1",
-        "@type": "trov:CanRecordInternetAccess"
-      },
-      {
-        "@id": "trs/capability/2",
-        "@type": "trov:CanProvideInternetIsolation"
-      }
-    ],
-    "trov:owner": "My Organization",
-    "trov:description": "Fully automated TRACE server",
-    "trov:contact": "valid_email@my.organization.com",
-    "trov:url": "http://127.0.0.1/",
-    "trov:name": "myorg-trs",
-    "trov:gpgFingerprint": "9A5209A464B9E0CFCCD108C96FB96730E419869C"
-  }
+```bash
+cat > $TRS_LOCATION <<EOF
+{
+  "rdfs:comment": "TRS that can run code without Internet access",
+  "trov:hasCapability": [
+    { "@type": "trov:CanProvideInternetIsolation" }
+  ],
+  "schema:name": "myorg-trs",
+  "schema:description": "Fully automated TRACE server",
+  "schema:url": "http://127.0.0.1/",
+  "schema:email": "valid_email@my.organization.com",
+  "schema:owner": "My Organization",
+  "trov:url": "http://127.0.0.1/",
+  "trov:gpgFingerprint": "$GPG_FINGERPRINT"
+}
+EOF
 ```
 
-(adjust the `trov:gpgFingerprint` to your own key fingerprint)
+- Replace the name, e-mail address, owner and URL with your own. `schema:url` identifies your TRS, so use an address that is permanently yours.
+- Only list capabilities that your system really has.
+- A capability needs no `@id`; if you give one, it must be a full IRI.
+- `trov:url` and `trov:gpgFingerprint` are not part of the TROV vocabulary. They are here because the sample web server below reads them.
 
 :::
 
@@ -293,29 +308,40 @@ with output
 Loading profile from /home/ubuntu/trs.jsonld
 ```
 
-Optionally, create a ZIP archive containing the state of the workflow before execution. For example:
+Optionally, create a ZIP archive containing the state of the workflow before execution. The option `-D` leaves out entries for directories, which `tro-utils verify-package` would otherwise report as files missing from the arrangement. For example:
 
 ```bash
 cd sample-trace-workflow
-zip -r ../arrangement0.zip * -x .git
+zip -rD ../arrangement0.zip . -x '.git/*'
+cd ..
 ```
 :::
 
 
+(executing-workflow)=
 ## Executing defined workflow.
 
 
-At this point, the intial TRO has been created. The various tasks that a typical workflow requires are now executed. At the core, this means executing the user-provided research code, however, it might also entail discrete additional (manual) steps. The described workflow should be explicit about these steps, and care should be taken to ensure that TRO snapshots are made at each step of more complex workflows. 
+At this point, the initial TRO has been created. The various tasks that a typical workflow requires are now executed. At the core, this means executing the user-provided research code, however, it might also entail discrete additional (manual) steps. The described workflow should be explicit about these steps, and care should be taken to ensure that TRO snapshots are made at each step of more complex workflows. 
 
 :::{admonition} Example: Running the example workflow
 :class: note
 
+Build the software environment, then run the code with networking disabled (`--network none`), so that we can later assert Internet isolation. We also note the start and end times.
+
+If you are using the container, run these commands in a second terminal on your own computer, starting in the `trace-test` directory. Otherwise, run them in `$PROJBASE`.
+
 ```bash
-cd $PROJBASE/sample-trace-workflow
+cd sample-trace-workflow
 docker build -t trace-example/sample-trace-workflow .
-bash run_locally.sh latest trace-example
-cd $PROJBASE
+date +%Y-%m-%dT%H:%M:%S%z > ../start_time
+docker run --rm --network none -v "$(pwd)":/home/rstudio -w /home/rstudio \
+    trace-example/sample-trace-workflow Rscript programs/master.R
+date +%Y-%m-%dT%H:%M:%S%z > ../end_time
+cd ..
 ```
+
+Back in the TRACE server shell (in `$PROJBASE`, with `trs-env` active):
 
 Record the changes made by the user code:
 
@@ -341,7 +367,8 @@ Optionally, create a ZIP archive containing the second arrangement after workflo
 
 ```bash
 cd sample-trace-workflow
-zip -r ../arrangement1.zip * -x .git
+zip -rD ../arrangement1.zip . -x '.git/*'
+cd ..
 ```
 
 :::
@@ -371,7 +398,7 @@ tro-utils --declaration $TROFILE arrangement add sample-trace-workflow \
 Per the TRACE Conceptual Model, the TRO **composition** comprises all of the digital artifacts described in the TRO declaration. By design, elements of the composition may be stored in different locations (or possibly unpersisted) due to various restrictions. We can consider the following examples:
 
 * TRO with two arrangements: As in the current example the initial arrangement (pre-execution) and final arrangement (post-execution).
-* TRO with confidential elements: The initial arrangment contains confidential information that cannot be redistributed but is retained on a secure system. After execution, the second arrangement still contains confidential information and is similarly retained. After the removal of confidential information (e.g., via disclosure avoidance activities), the final arrangement is captured and disseminated. 
+* TRO with confidential elements: The initial arrangement contains confidential information that cannot be redistributed but is retained on a secure system. After execution, the second arrangement still contains confidential information and is similarly retained. After the removal of confidential information (e.g., via disclosure avoidance activities), the final arrangement is captured and disseminated. 
 
 There are variety of ways to capture the compositions for both TROs. As in the current example, we can create a ZIP or [BagIt](https://en.wikipedia.org/wiki/BagIt) archive of the project directory at each stage, reflecting the different arrangements (possibly with confidential elements removed). For storage efficiency, the composition could also be managed using a version control system (e.g., Git) where each arrangement is a tag. 
 
@@ -392,15 +419,14 @@ In the example and using the `tro-utils`, we will record the following informati
 ```bash
 tro-utils --declaration $TROFILE performance add \
   -m "My magic workflow" \
-  -s 2025-01-15T09:22:01 \
-  -e 2024-01-15T10:00:11 \
-  -c trov:InternetIsolation \
-  -c trov:InternetAccessRecording \
-  -a arrangement/0 \
+  -s "$(cat $PROJBASE/start_time)" \
+  -e "$(cat $PROJBASE/end_time)" \
+  -a trov:InternetIsolation \
+  -A arrangement/0 \
   -M arrangement/1
 ```
 
-Note that `InternetIsolation` and `InternetAccessRecording` are capabilities that were defined in the TRS description, but which cannot be verified from any user code. They are assertions. For more information, see the [`tro-utils` documentation](https://pypi.org/project/tro-utils/).
+Here `-a` is a performance attribute, `-A` an arrangement the performance accessed, and `-M` an arrangement it contributed to. `trov:InternetIsolation` is warranted by the capability `trov:CanProvideInternetIsolation` defined in the TRS description. It cannot be verified from any user code: it is an assertion by the TRS, so only make it if it is true. For more information, see the [`tro-utils` documentation](https://pypi.org/project/tro-utils/).
 
 
 :::
@@ -416,18 +442,24 @@ To wrap up, the TRO is signed. This ensures that no further modifications can be
 tro-utils --declaration $TROFILE sign
 ```
 
-(Optional) Verify the TRO:
+This needs `GPG_FINGERPRINT` and `GPG_PASSPHRASE` to be set, and Internet access to reach a time-stamp service. If the first service refuses the request, `tro-utils` says which one it used instead.
+
+(Optional) Verify the signature, the timestamp, and the archived files against the final arrangement:
 
 ```bash
-tro-utils --declaration $TROFILE verify
+tro-utils --declaration $TROFILE verify-signature
+tro-utils --declaration $TROFILE verify-timestamp
+tro-utils --declaration $TROFILE verify-package -a arrangement/1 $PROJBASE/arrangement1.zip
 ```
 
-with output
+with output similar to the following. The timestamp check also prints OpenSSL warnings about the certificates of the time-stamp services; its result is the line `Verification: OK`. Read the output: a package that does not match is marked ✗, but the command still ends without an error status.
 
-```bash
-Using configuration from /usr/lib/ssl/openssl.cnf
-Warning: certificate from '/tmp/tmp2607sx0l' with subject '/O=Free TSA/OU=TSA/description=This certificate digitally signs documents and time stamp requests made using the freetsa.org online services/CN=www.freetsa.org/emailAddress=busilezas@gmail.com/L=Wuerzburg/C=DE/ST=Bayern' is not a CA cert
+```text
+Signature: OK
+Signed by: Example Trace System <valid.email@my.organization.com>
+...
 Verification: OK
+Verifying that arrangement 'arrangement/1' matches package contents of '/project/arrangement1.zip' ✓
 ```
 
 ::: 
@@ -438,19 +470,21 @@ You should now have a TRO along with its signature and a time-stamp file (TSR).
 :::{admonition} Example: TRO generated files
 :class: note
 
-In the example,  `sample_tro-(DATE-TIME).jsonld`,  `sample_tro.sig` and TSR in `sample_tro.tsr`. 
+In the example, these are `sample_tro-(DATE-TIME).jsonld`, `sample_tro-(DATE-TIME).sig` and `sample_tro-(DATE-TIME).tsr`.
 
 ```bash
 ls -1 $PROJBASE
 ```
 
-```bash
-sample-trace-workflow/
-sample_tro-2025-04-25-09-20-26.jsonld
-sample_tro-2025-04-25-09-20-26.sig
-sample_tro-2025-04-25-09-20-26.tsr
+```text
 arrangement0.zip
 arrangement1.zip
+end_time
+sample-trace-workflow
+sample_tro-2026-12-07-09-20-26.jsonld
+sample_tro-2026-12-07-09-20-26.sig
+sample_tro-2026-12-07-09-20-26.tsr
+start_time
 ```
 :::
 
@@ -486,7 +520,7 @@ source ~/server-env/bin/activate
 cd $WEBBASE
 python3 -m pip install -r requirements.txt
 ```
-and publish
+and publish.
 
 **Publishing TROs**
 
@@ -504,9 +538,11 @@ cd $WEBBASE
 python3 app.py
 ```
 
-Webserver should be available at `http://localhost:5000/`.
+Webserver should be available at `http://localhost:5000/`. Stop it with {kbd}`Ctrl+C`.
 
-![Sample webserver](../figs/flask-sample-server-1.png)
+The server looks for the TRS description in `$TRS_LOCATION` and for your keys in `/home/ubuntu/.gnupg`. If your user is not `ubuntu`, set `GPG_HOME` to your GnuPG directory before starting it.
+
+![The sample web server, listing one TRO with links to its signature, declaration and timestamp, followed by the server ID, key fingerprint and public key](../figs/flask-sample-server-1.png)
 
 :::
 
@@ -535,13 +571,16 @@ First, create the Zenodo metadata for the deposit as `zenodo.json`:
 }
 ```
 
-After [obtaining an API key](https://developers.zenodo.org/), we can use the provided [zenodo_upload.py](zenodo_upload.py) to create a draft deposit. Note that the script uses `sandbox.zenodo.org` by default:
+Download [zenodo_upload.py](zenodo_upload.py) into `$PROJBASE`, next to `zenodo.json`. Then [obtain an API key](https://developers.zenodo.org/) and create a draft deposit. The script uses `sandbox.zenodo.org` by default, which needs its own account and key:
 
 ```bash
+cd $PROJBASE
+source ~/trs-env/bin/activate
 export API_KEY=your_zenodo_api_key
-python zenodo_upload.py $API_KEY \
+TROBASE=${TROFILE%.jsonld}
+python3 zenodo_upload.py $API_KEY \
     --metadata zenodo.json \
-    --files $TRO_NAME.jsonld $TRO_NAME.sig $TRO_NAME.tsr \
+    --files $TROBASE.jsonld $TROBASE.sig $TROBASE.tsr \
             arrangement0.zip arrangement1.zip
 ```
 
