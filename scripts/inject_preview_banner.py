@@ -9,7 +9,11 @@ deployed. Everything is inlined; nothing is fetched at runtime.
 
 Usage::
 
-    python scripts/inject_preview_banner.py "2026-12-06 16:40 UTC" [--html-dir _build/html]
+    python scripts/inject_preview_banner.py "2026-12-06 16:40 UTC" \\
+        [--pr-url URL --pr-number N] [--html-dir _build/html]
+
+With ``--pr-url`` the banner links back to the pull request this preview was
+built from.
 
 Re-running over an already-injected tree is a no-op. To check locally::
 
@@ -78,6 +82,12 @@ BANNER_CSS = """
 }
 #trace-banner p {
   margin: 0;
+}
+#trace-banner a {
+  margin-left: 0.75rem;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
 }
 #trace-banner button {
   position: absolute;
@@ -154,6 +164,13 @@ BANNER_JS = """
     text.textContent = cfg.message;
     bar.appendChild(text);
 
+    if (cfg.link) {
+      var link = document.createElement("a");
+      link.href = cfg.link;
+      link.textContent = cfg.link_text;
+      bar.appendChild(link);
+    }
+
     var close = document.createElement("button");
     close.type = "button";
     close.setAttribute("aria-label", "Dismiss notice");
@@ -176,12 +193,18 @@ BANNER_JS = """
 """
 
 
-def build_snippet(built_at: str) -> str:
+def build_snippet(built_at: str, pr_url: str = "", pr_number: str = "") -> str:
     """Render the <style> + <script> pair injected into every page's <head>."""
     message = f"Preview build ({built_at}) -- this is not the live site."
     # The id is derived from the message, so each fresh preview shows the
     # banner again even to readers who dismissed an earlier one.
-    payload = {"id": hashlib.sha256(message.encode()).hexdigest()[:12], "message": message}
+    link_text = f"View pull request #{pr_number}" if pr_number else "View pull request"
+    payload = {
+        "id": hashlib.sha256(message.encode()).hexdigest()[:12],
+        "message": message,
+        "link": pr_url,
+        "link_text": link_text if pr_url else "",
+    }
     # `<` escaped so the payload can never terminate the <script> element.
     as_json = json.dumps(payload, sort_keys=True).replace("<", "\\u003c")
     script = BANNER_JS.replace("__CFG__", as_json).replace(
@@ -220,10 +243,12 @@ def inject(html_dir: Path, snippet: str) -> int:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("built_at", help="build time to show in the banner")
+    parser.add_argument("--pr-url", default="", help="link the banner to this pull request")
+    parser.add_argument("--pr-number", default="", help="pull request number, for the link text")
     parser.add_argument("--html-dir", type=Path, default=Path("_build/html"))
     args = parser.parse_args()
 
-    touched = inject(args.html_dir, build_snippet(args.built_at.strip()))
+    touched = inject(args.html_dir, build_snippet(args.built_at.strip(), args.pr_url.strip(), args.pr_number.strip()))
     print(f"Injected preview banner into {touched} page(s) under {args.html_dir}.")
 
 
