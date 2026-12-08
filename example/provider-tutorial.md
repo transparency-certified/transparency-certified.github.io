@@ -278,7 +278,7 @@ EOF
 ```
 
 - Replace the name, e-mail address, owner and URL with your own. `schema:url` identifies your TRS, so use an address that is permanently yours.
-- Only list capabilities that your system really has. Here, the author cannot intervene in the run: the system's operator runs the author's code, unattended. That is `trov:CanPreventAuthorIntervention`, one of the [capabilities under discussion](https://transparency-certified.github.io/trace-specification/docs/trov-vocabulary/#additional-capabilities-under-discussion) for TROV. It is not yet part of TROV 0.1 and has no matching performance attribute, so the TRO declares it, but no performance refers to it.
+- Only list capabilities that your system really has. Here, the author cannot intervene in the run: the system's operator runs the author's code, unattended. That is the capability `trov:CanPreventAuthorIntervention` (see the [TROV capability types](https://transparency-certified.github.io/trace-specification/docs/trov-vocabulary/#predefined-values-trs-capability-types)).
 - The sample workflow downloads its data, so this system neither cuts it off from the Internet nor records its Internet access. A system that can isolate workflows would also list `{ "@type": "trov:CanProvideInternetIsolation" }`.
 - A capability needs no `@id`; if you give one, it must be a full IRI.
 - The signing key is not part of this file: `tro-utils` adds your public key to each TRO when it signs it.
