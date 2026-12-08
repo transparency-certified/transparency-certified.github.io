@@ -12,6 +12,14 @@ This tutorial illustrates how a provider can generate a TRACE-compliant package,
 
 We also illustrate two separate and optional methods on how to publish the final results (all-in-one server, and separately with a trusted repository).
 
+:::{figure} ../figs/tutorial/overview.png
+:alt: Diagram of a Transparent Research System (TRS): restricted data and code are run (computing environment: R 4.3.3, 125GB, 24 CPU, run time 00:00:02) to produce results, which pass disclosure review (Policy A, Policy B) before release. Each stage is fingerprinted (a2e45c, 1fa5ee, 9f58a1), the restricted data are excluded from the released files, and the whole record is packaged as a TRO with TRACE certification.
+:width: 60%
+:align: center
+
+The steps of a TRACE-certified run. Each section below highlights the part it builds.
+:::
+
 ## Pre-requisites
 
 This guide will help you set up TRACE infrastructure. This involves:
@@ -177,6 +185,14 @@ Use your own fingerprint, then load the settings into your current shell with `s
 
 The TRACE "server" environment is where the workflow is executed. This will depend greatly on the existing infrastructure, and is meant to be general. Your environment needs two kinds of software: the **TRACE tooling**, which collects and signs the information for TROs, and the **analytical software**, which you presumably already have, if you are reading this. The section about [TRS Description](#trs-description) will capture this environment in a formal manner. 
 
+:::{figure} ../figs/tutorial/trs-environment.png
+:alt: The TRACE diagram, blurred except for the band labelled Transparent Research System (TRS), which spans all stages of the run.
+:width: 60%
+:align: center
+
+The TRS: the environment in which every step of the run takes place.
+:::
+
 
 
 (installing-tro-utils)=
@@ -246,6 +262,14 @@ supported by the system and a signing key associated with the certificate. The c
 The TRACE System Certificate is expressed in structured language that describe assertions about supported transparency levels and features (see
   [transparency questions](https://transparency-certified.github.io/docs/inception/questions/)).
 
+:::{figure} ../figs/tutorial/trs-certificate.png
+:alt: The TRACE diagram, blurred except for the TRACE certification seal.
+:width: 60%
+:align: center
+
+The TRS description: what the system certifies about each run.
+:::
+
 
 :::{margin} The `trs.jsonld` here is very simple. 
 :class: note
@@ -258,7 +282,7 @@ The example workflow downloads its data, so this system neither cuts it off from
 
 
 :::{admonition} Example: Creating a TRS description
-:class: attention
+:class: attention dropdown
 
 Create `$TRS_LOCATION`:
 
@@ -327,6 +351,14 @@ git clone https://github.com/SIVACOR/sivacor-test-remove-files
 
 The TRO toolkit should be able to access the user-provided code. Note that by most definitions of trusted workflows, this part of the recording happens in a hands-off manner, without user interaction. The first step necessarily instantiates a project-specific TRO with the unmodified user code, before it is run.
 
+:::{figure} ../figs/tutorial/arrangement0.png
+:alt: The TRACE diagram, blurred except for the first stage: restricted data and code, fingerprinted as a2e45c.
+:width: 60%
+:align: center
+
+Arrangement 0: the project as received, before the code runs.
+:::
+
 :::{admonition} Example: Initiate TRO before executing user code:
 :class: attention
 
@@ -375,6 +407,14 @@ unset FRED_APIKEY
 Never commit an `.Renviron` file to a repository. On [SIVACOR](https://docs.sivacor.org/docs/step2-choosing-image/#advanced-settings), the key is entered as a secret in the submission form instead.
 :::
 
+:::{figure} ../figs/tutorial/run.png
+:alt: The TRACE diagram, blurred except for the computation (gears, with its environment: R 4.3.3, 125GB, 24 CPU, run time 00:00:02) and the second stage it produces: restricted data, code and results, fingerprinted as 1fa5ee.
+:width: 60%
+:align: center
+
+Running the code, and arrangement 1, which holds its results.
+:::
+
 :::{admonition} Example: Running the example workflow
 :class: attention
 
@@ -410,6 +450,14 @@ Arrangement(id=arrangement/1): After executing workflow
 
 This arrangement contains the key file and the S&P 500 data, so we do not archive it: the TRO records each file's hash, which is enough to verify the files later, but not their content.
 
+:::
+
+:::{figure} ../figs/tutorial/removal.png
+:alt: The TRACE diagram, blurred except for the disclosure review (magnifying glass, with Disclosure Rules: Policy A, Policy B) and the final stage it produces: the restricted data crossed out, code and results, fingerprinted as 9f58a1.
+:width: 60%
+:align: center
+
+Removing what may not be published, and arrangement 2, the version that is released.
 :::
 
 :::{admonition} Example: Removing files that cannot be redistributed (manual step)
@@ -473,12 +521,28 @@ There are variety of ways to capture the compositions for both TROs. As in the c
 
 In the current example, the API key and the downloaded data are of this kind: arrangement 1 contains them and is recorded but not archived, while arrangements 0 and 2 are captured as ZIP archives that can be published.
 
+:::{figure} ../figs/tutorial/composition.png
+:alt: The TRACE diagram, blurred except for the first stage (a2e45c) and the final stage (9f58a1).
+:width: 60%
+:align: center
+
+The composition that is archived and published: arrangements 0 and 2.
+:::
+
 
 ## Finalizing TRO
 
 ### Add details about the workflow execution
 
 Once the workflow is completed, the host institution might want to augment the workflow information in the TRO with additional information. These details might be obtained from system logs or task tracking systems. These assertions should be added to the TRO before it is signed.
+
+:::{figure} ../figs/tutorial/performances.png
+:alt: The TRACE diagram, blurred except for the two boxes describing the performances: the computing environment (R 4.3.3, 125GB, 24 CPU, run time 00:00:02) and the disclosure rules (Policy A, Policy B).
+:width: 60%
+:align: center
+
+The performances: what was done between arrangements, when, and under which conditions.
+:::
 
 :::{admonition} Example: Adding details about the workflow execution
 :class: attention
@@ -508,6 +572,14 @@ Here `-A` is an arrangement the performance accessed, and `-M` an arrangement it
 ### Timestamp and sign the TRO
 
 To wrap up, the TRO is signed. This ensures that no further modifications can be made to the TRO. The signature is created using the private key and stored in a separate file. The signature also uses a time-stamp service (TSA) to ensure that the signature is valid at the time of signing. 
+
+:::{figure} ../figs/tutorial/tro.png
+:alt: The TRACE diagram, blurred except for the TRO box.
+:width: 60%
+:align: center
+
+The TRO: the signed and timestamped record of the whole run.
+:::
 
 :::{admonition} Example: Signing the TRO
 :class: attention
@@ -570,6 +642,14 @@ start_time
 
 Now we can proceed to publish the TRO.
 The organization must provide a landing page where TROs can be indexed, possibly accessed, and TRS capabilities can be viewed.
+
+:::{figure} ../figs/tutorial/publish.png
+:alt: The TRACE diagram, blurred except for the TRO box and the TRACE certification seal.
+:width: 60%
+:align: center
+
+Publishing: the TRO, and the TRS description that it can be checked against.
+:::
 
 - TROs themselves can reside on the organization's web server, or a trusted repository (e.g., [Zenodo](https://zenodo.org), Dataverse instances, etc.).
 - TRS capabilities should be published on the organization's web server. The sample server below lists them and serves the TRS description; for a fuller presentation, see [TROV demos](https://transparency-certified.github.io/trov-demos/), in particular 
