@@ -186,12 +186,11 @@ Our example relies on R and Python for data processing, `git` for accessing user
 sudo apt install -y git zip python3-pip python3-venv
 ```
 
-The sample workflow needs R, a few R packages, and `csvkit`. Ubuntu packages all of them except `StataDCTutils`, which is installed from GitHub:
+The sample workflow needs R and a few R packages, all of which Ubuntu provides:
 
 ```bash
-sudo apt install -y r-base-core r-cran-dplyr r-cran-readr r-cran-knitr \
-    r-cran-rprojroot r-cran-remotes csvkit
-sudo Rscript -e 'remotes::install_github("mrdwab/StataDCTutils")'
+sudo apt install -y r-base-core r-cran-httr r-cran-jsonlite r-cran-dplyr \
+    r-cran-ggplot2 r-cran-readr r-cran-lubridate
 ```
 
 :::
@@ -266,10 +265,6 @@ Create `$TRS_LOCATION`:
 ```bash
 cat > $TRS_LOCATION <<'EOF'
 {
-  "rdfs:comment": "TRS that can run code without Internet access",
-  "trov:hasCapability": [
-    { "@type": "trov:CanProvideInternetIsolation" }
-  ],
   "schema:name": "myorg-trs",
   "schema:description": "Fully automated TRACE server",
   "schema:url": "http://127.0.0.1/",
@@ -280,7 +275,7 @@ EOF
 ```
 
 - Replace the name, e-mail address, owner and URL with your own. `schema:url` identifies your TRS, so use an address that is permanently yours.
-- Only list capabilities that your system really has.
+- Only list capabilities that your system really has. This example lists none: the sample workflow downloads its data, so the system neither cuts it off from the Internet nor records its Internet access. A system that can isolate workflows would add `"trov:hasCapability": [ { "@type": "trov:CanProvideInternetIsolation" } ]`.
 - A capability needs no `@id`; if you give one, it must be a full IRI.
 - The signing key is not part of this file: `tro-utils` adds your public key to each TRO when it signs it.
 
@@ -294,14 +289,32 @@ EOF
 :::{admonition} Example: Executing example TRO generation
 :class: attention
 
-We use for the example a somewhat typical simple research workflow. The sample workflow contains all data, and relies on an R processing pipeline. 
+We use for the example a simple research workflow: an R script, `main.R`, that downloads the S&P 500 index from the Federal Reserve Economic Data (FRED) service, saves the data in `data/`, and plots it in `results/`. Two restrictions make it a useful example:
 
-1. Download the repository containing the example user code for creating TRO:
+- FRED requires a personal API key, which may not be shared.
+- The S&P 500 data are copyrighted by S&P Dow Jones Indices, which prohibits redistributing them.
+
+Download the repository containing the example user code for creating TRO:
 
 ```bash
 cd $PROJBASE
-git clone https://github.com/transparency-certified/sample-trace-workflow
+git clone https://github.com/SIVACOR/sivacor-test-remove-files
 ```
+:::
+
+:::{admonition} Example: Obtaining and providing the FRED API key
+:class: attention
+
+[Request a FRED API key](https://fred.stlouisfed.org/docs/api/api_key.html) (free, with a FRED account). The script reads it from the environment variable `FRED_APIKEY`.
+
+Provide the key only in the environment, never in a file in the project directory: everything there is recorded in the TRO, and may end up in a published archive. `read -s` keeps the key off the screen and out of your shell history:
+
+```bash
+read -rs -p "FRED API key: " FRED_APIKEY; echo
+export FRED_APIKEY
+```
+
+On [SIVACOR](https://docs.sivacor.org/docs/step2-choosing-image/#advanced-settings), the key is entered as a secret in the submission form instead.
 :::
 
 ## Preparing for a TRACE-compliant workflow recording
@@ -316,7 +329,7 @@ The TRO toolkit should be able to access the user-provided code. Note that by mo
 source ~/trs-env/bin/activate
 tro-utils --declaration $TROFILE \
     --profile $TRS_LOCATION \
-    arrangement add sample-trace-workflow \
+    arrangement add sivacor-test-remove-files \
     -m "Before executing workflow" -i .git
 ```
 
@@ -329,7 +342,7 @@ Loading profile from /home/ubuntu/trs.jsonld
 Optionally, create a ZIP archive containing the state of the workflow before execution. The option `-D` leaves out entries for directories, which `tro-utils verify-package` would otherwise report as files missing from the arrangement. For example:
 
 ```bash
-cd sample-trace-workflow
+cd sivacor-test-remove-files
 zip -rD ../arrangement0.zip . -x '.git/*'
 cd ..
 ```
@@ -345,39 +358,20 @@ At this point, the initial TRO has been created. The various tasks that a typica
 :::{admonition} Example: Running the example workflow
 :class: attention
 
-We run the code without Internet access, so that we can later assert Internet isolation, and note the start and end times.
-
-To cut the container off from the network, run this in a second terminal on your own computer:
+Run the code, noting the start and end times. It needs Internet access to reach FRED.
 
 ```bash
-docker network disconnect bridge trace-test
-```
-
-Back in the container, check that it is offline, then run the code:
-
-```bash
-getent hosts cloud.r-project.org || echo "No network: OK"
-cd $PROJBASE/sample-trace-workflow
+cd $PROJBASE/sivacor-test-remove-files
 date +%Y-%m-%dT%H:%M:%S%z > ../start_time
-Rscript programs/master.R
+Rscript main.R
 date +%Y-%m-%dT%H:%M:%S%z > ../end_time
 cd ..
 ```
 
-On your own computer, reconnect the container:
+The script creates `data/sp500.json`, `data/sp500.csv` and `results/sp500.png`. Record the changes made by the user code (in `$PROJBASE`, with `trs-env` active):
 
 ```bash
-docker network connect bridge trace-test
-```
-
-On a system of your own, use whatever isolation it provides, such as a firewall rule or a container started without networking.
-
-Then, in the container (in `$PROJBASE`, with `trs-env` active):
-
-Record the changes made by the user code:
-
-```bash
-tro-utils --declaration $TROFILE arrangement add sample-trace-workflow \
+tro-utils --declaration $TROFILE arrangement add sivacor-test-remove-files \
     -m "After executing workflow" -i .git
 ```
 
@@ -394,11 +388,35 @@ Arrangement(id=arrangement/0): Before executing workflow
 Arrangement(id=arrangement/1): After executing workflow
 ```
 
-Optionally, create a ZIP archive containing the second arrangement after workflow execution:
+This arrangement contains the S&P 500 data, so we do not archive it: the TRO records each file's hash, which is enough to verify the files later, but not their content.
+
+:::
+
+:::{admonition} Example: Removing files that cannot be redistributed (manual step)
+:class: attention
+
+In this case, the downloaded data in `data/` may not be redistributed. On SIVACOR, the files listed in `.sivacorignore` are removed automatically before the package is published. Here, removing them is a manual task for the operator, recorded in the TRO like any other step.
 
 ```bash
-cd sample-trace-workflow
-zip -rD ../arrangement1.zip . -x '.git/*'
+cd $PROJBASE/sivacor-test-remove-files
+date +%Y-%m-%dT%H:%M:%S%z > ../removal_start_time
+rm -r data
+date +%Y-%m-%dT%H:%M:%S%z > ../removal_end_time
+cd ..
+```
+
+Record the result as a third arrangement:
+
+```bash
+tro-utils --declaration $TROFILE arrangement add sivacor-test-remove-files \
+    -m "After removing data that cannot be redistributed" -i .git
+```
+
+Create a ZIP archive of this arrangement, which can be published:
+
+```bash
+cd sivacor-test-remove-files
+zip -rD ../arrangement2.zip . -x '.git/*'
 cd ..
 ```
 
@@ -418,7 +436,7 @@ cd ..
 After each step, run the arrangement recording and optionally capture the state of the project.
 
 ```bash
-tro-utils --declaration $TROFILE arrangement add sample-trace-workflow \
+tro-utils --declaration $TROFILE arrangement add sivacor-test-remove-files \
     -m "After executing workflow Step X" -i .git
 ```
 
@@ -428,12 +446,12 @@ tro-utils --declaration $TROFILE arrangement add sample-trace-workflow \
 
 Per the TRACE Conceptual Model, the TRO **composition** comprises all of the digital artifacts described in the TRO declaration. By design, elements of the composition may be stored in different locations (or possibly unpersisted) due to various restrictions. We can consider the following examples:
 
-* TRO with two arrangements: As in the current example the initial arrangement (pre-execution) and final arrangement (post-execution).
+* TRO with two arrangements: the initial arrangement (pre-execution) and final arrangement (post-execution).
 * TRO with confidential elements: The initial arrangement contains confidential information that cannot be redistributed but is retained on a secure system. After execution, the second arrangement still contains confidential information and is similarly retained. After the removal of confidential information (e.g., via disclosure avoidance activities), the final arrangement is captured and disseminated. 
 
 There are variety of ways to capture the compositions for both TROs. As in the current example, we can create a ZIP or [BagIt](https://en.wikipedia.org/wiki/BagIt) archive of the project directory at each stage, reflecting the different arrangements (possibly with confidential elements removed). For storage efficiency, the composition could also be managed using a version control system (e.g., Git) where each arrangement is a tag. 
 
-For this example, we have been  capturing  the compositions using ZIP archives, each of which can be published.
+In the current example, the downloaded data are of this kind: arrangement 1 contains them and is recorded but not archived, while arrangements 0 and 2 are captured as ZIP archives that can be published.
 
 
 ## Finalizing TRO
@@ -445,19 +463,24 @@ Once the workflow is completed, the host institution might want to augment the w
 :::{admonition} Example: Adding details about the workflow execution
 :class: attention
 
-In the example and using the `tro-utils`, we will record the following information, which may not have been visible in any process logs, or may have been captured from systems logs that handle various automated processing workflows:
+In the example and using the `tro-utils`, we will record the following information, which may not have been visible in any process logs, or may have been captured from systems logs that handle various automated processing workflows. There are two performances: running the code, and the manual removal of the data.
 
 ```bash
 tro-utils --declaration $TROFILE performance add \
-  -m "My magic workflow" \
+  -m "Run main.R" \
   -s "$(cat $PROJBASE/start_time)" \
   -e "$(cat $PROJBASE/end_time)" \
-  -a trov:InternetIsolation \
   -A arrangement/0 \
   -M arrangement/1
+tro-utils --declaration $TROFILE performance add \
+  -m "Manually remove data that cannot be redistributed" \
+  -s "$(cat $PROJBASE/removal_start_time)" \
+  -e "$(cat $PROJBASE/removal_end_time)" \
+  -A arrangement/1 \
+  -M arrangement/2
 ```
 
-Here `-a` is a performance attribute, `-A` an arrangement the performance accessed, and `-M` an arrangement it contributed to. `trov:InternetIsolation` is warranted by the capability `trov:CanProvideInternetIsolation` defined in the TRS description. It cannot be verified from any user code: it is an assertion by the TRS, so only make it if it is true. For more information, see the [`tro-utils` documentation](https://pypi.org/project/tro-utils/).
+Here `-A` is an arrangement the performance accessed, and `-M` an arrangement it contributed to. A performance can also carry attributes (`-a`), such as `trov:InternetIsolation`, each warranted by a capability in the TRS description. They cannot be verified from any user code: they are assertions by the TRS, so only make them if they are true. The run in this example used the Internet, so it has none. For more information, see the [`tro-utils` documentation](https://pypi.org/project/tro-utils/).
 
 
 :::
@@ -480,7 +503,7 @@ This needs `GPG_FINGERPRINT` and `GPG_PASSPHRASE` to be set, and Internet access
 ```bash
 tro-utils --declaration $TROFILE verify-signature
 tro-utils --declaration $TROFILE verify-timestamp
-tro-utils --declaration $TROFILE verify-package -a arrangement/1 $PROJBASE/arrangement1.zip
+tro-utils --declaration $TROFILE verify-package -a arrangement/2 $PROJBASE/arrangement2.zip
 ```
 
 with output similar to the following. The timestamp check also prints OpenSSL warnings about the certificates of the time-stamp services; its result is the line `Verification: OK`. Read the output: a package that does not match is marked ✗, but the command still ends without an error status.
@@ -490,7 +513,7 @@ Signature: OK
 Signed by: Example Trace System <valid.email@my.organization.com>
 ...
 Verification: OK
-Verifying that arrangement 'arrangement/1' matches package contents of '/project/arrangement1.zip' ✓
+Verifying that arrangement 'arrangement/2' matches package contents of '/project/arrangement2.zip' ✓
 ```
 
 ::: 
@@ -509,12 +532,14 @@ ls -1 $PROJBASE
 
 ```text
 arrangement0.zip
-arrangement1.zip
+arrangement2.zip
 end_time
-sample-trace-workflow
-sample_tro-2026-12-07-09-20-26.jsonld
-sample_tro-2026-12-07-09-20-26.sig
-sample_tro-2026-12-07-09-20-26.tsr
+removal_end_time
+removal_start_time
+sample_tro-2026-12-08-15-32-23.jsonld
+sample_tro-2026-12-08-15-32-23.sig
+sample_tro-2026-12-08-15-32-23.tsr
+sivacor-test-remove-files
 start_time
 ```
 :::
@@ -575,7 +600,7 @@ The server reads the TRS description from `$TRS_LOCATION` and shows the key name
 
 For each TRO, the page says whether the public key inside it is the server's key. A TRO carries the key it was signed with, so anyone checking it needs a source outside the TRO to confirm that the key is yours; this page, with the key's fingerprint, is that source.
 
-![The sample web server, listing one TRO with links to its declaration, signature and timestamp, followed by the server's identifier, capabilities, description and key](../figs/flask-sample-server-1.png)
+![The sample web server, listing one TRO with links to its declaration, signature and timestamp, followed by the server's identifier, description and key](../figs/flask-sample-server-1.png)
 
 :::
 
@@ -614,7 +639,7 @@ TROBASE=${TROFILE%.jsonld}
 python3 zenodo_upload.py $API_KEY \
     --metadata zenodo.json \
     --files $TROBASE.jsonld $TROBASE.sig $TROBASE.tsr \
-            arrangement0.zip arrangement1.zip
+            arrangement0.zip arrangement2.zip
 ```
 
 This will create a draft deposit that can be manually published.
