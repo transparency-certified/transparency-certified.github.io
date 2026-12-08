@@ -38,7 +38,7 @@ Reproducibility cannot scale if every check means re-running the code. Data may 
 
 ## Explore
 
-TRACE does not rely on an authors' claims. TRACE asks which system ran the code, what it could enforce, and who vouches for it. A trust chain is built based on the verifiable records issued by the participating systems.
+Many studies rely on data that cannot be published, and re-running is often impossible. Running on a laptop is not credible.  TRACE does not rely on an authors' claims. TRACE asks which system ran the code, what it could enforce, and who vouches for it. A trust chain is built based on the verifiable records issued by the  systems that have adopted TRACE.
 
 :::::{div}
 :class: trace-tiles
@@ -55,7 +55,7 @@ TRACE does not rely on an authors' claims. TRACE asks which system ran the code,
 
 **Why TRACE**
 
-Despite advances in open science, many studies rely on data that legitimately cannot be published, and re-running is often impossible.
+Explore the scenarios for which TRACE provides a solution: restricted access data, transient resources, AI, journal reproducibility.
 :::
 
 :::{card}
@@ -66,35 +66,9 @@ Despite advances in open science, many studies rely on data that legitimately ca
 :class: trace-tile-icon
 ```
 
-**How it works**
+**Design and functionality**
 
-Arrangements, performances, systems, and a signed Transparent Research Object.
-:::
-
-:::{card}
-:link: design.md
-
-```{image} ../figs/icons/compass-drafting.svg
-:alt: Icon: drafting compass
-:class: trace-tile-icon
-```
-
-**Design choices**
-
-Organizations certify; TRACE specifies what, not how. There are many right ways to implement a verification; TRACE does not specify a single path, but requires that all are documented. 
-:::
-
-:::{card}
-:link: scenarios.md
-
-```{image} ../figs/icons/route.svg
-:alt: Icon: route between two points
-:class: trace-tile-icon
-```
-
-**Scenarios**
-
-Journals, universities, data centers, verifiers, transient resources, AI. Explore scenarios that TRACE was designed for.
+Arrangements, performances, systems, and a signed Transparent Research Object. Organizations certify; TRACE specifies what, not how, and requires that every path is documented.
 :::
 
 :::{card}
@@ -107,7 +81,20 @@ Journals, universities, data centers, verifiers, transient resources, AI. Explor
 
 **Applications**
 
-TRACE is early in the lifecycle, but is being actively implemented: SIVACOR in use at journals, REX in use at central banks, and how to verify a TRO with `tro-utils`.
+TRACE is being actively implemented. Explore implementations that you can use today!
+:::
+
+:::{card}
+:link: researchers.md
+
+```{image} ../figs/icons/compass-drafting.svg
+:alt: Icon: drafting compass
+:class: trace-tile-icon
+```
+
+**For researchers**
+
+How can researchers demonstrate the credibility of their computational research using TRACE?
 :::
 
 :::{card}
@@ -121,6 +108,19 @@ TRACE is early in the lifecycle, but is being actively implemented: SIVACOR in u
 **For providers**
 
 How can a system owner make an existing workflow TRACE-compliant? What tooling do they need to add, what practices do they need to change? (Hint: very little)
+:::
+
+:::{card}
+:link: consumers.md
+
+```{image} ../figs/icons/file-signature.svg
+:alt: Icon: document with a signature
+:class: trace-tile-icon
+```
+
+**For consumers**
+
+Received a TRO? Check who signed it, when, and whether your files match what was run, with `tro-utils` or GnuPG. No re-running required.
 :::
 
 ::::
@@ -162,13 +162,13 @@ Copyright © TRAnsparency CErtified (TRACE). Site content licensed under [CC BY-
 
 :::::
 
-<!-- Icons: Font Awesome Free 6.5.2 (CC BY 4.0), https://fontawesome.com -->
-<!-- Hero image, university wordmarks and footer text: copied from the TRACE org homepage,
-     https://github.com/transparency-certified/transparency-certified.github.io (img/, _includes/footer.html).
-     Hero photo by Jan Huber on Unsplash. -->
-<!-- Accessibility: decorative images (hero photo, tile icons) carry short alt
-     text on purpose. MyST drops an empty alt, leaving the <img> with none
-     (a WCAG 1.1.1 failure), and `:alt: ""` is emitted as two literal quote
-     characters that screen readers announce. The page title block is shown
-     (hide_title_block: false) so the page has an <h1>; assets/site.css hides
-     it visually and removes the block's other controls. -->
+% Icons: Font Awesome Free 6.5.2 (CC BY 4.0), https://fontawesome.com
+% Hero image, university wordmarks and footer text: copied from the TRACE org homepage,
+% https://github.com/transparency-certified/transparency-certified.github.io (img/, _includes/footer.html).
+% Hero photo by Jan Huber on Unsplash.
+% Accessibility: decorative images (hero photo, tile icons) carry short alt
+% text on purpose. MyST drops an empty alt, leaving the <img> with none
+% (a WCAG 1.1.1 failure), and `:alt: ""` is emitted as two literal quote
+% characters that screen readers announce. The page title block is shown
+% (hide_title_block: false) so the page has an <h1>; assets/site.css hides
+% it visually and removes the block's other controls.

@@ -28,22 +28,36 @@ jobs:
       pull-requests: write
     steps:
       - uses: actions/checkout@v4
+      # Python, Node and the Python packages (requirements-lock.txt) are pinned
+      # exactly; example/Dockerfile reproduces this environment locally.
       - uses: actions/setup-node@v4
         with:
-          node-version: 22.x
+          node-version: '22.23.5'
       - uses: actions/setup-python@v4
         with:
-          python-version: '3.11'
+          python-version: '3.13.18'
       - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          pip install -r requirements-lock.txt
       - name: Build HTML Assets
         run: jupyter-book build --html
       # The logo has been served at /img/logo/trace-logo.png since v1.0.8 and
       # is linked from elsewhere; keep that URL working.
       - name: Keep legacy static paths
         run: cp -r img _build/html/
+      # PR builds are published as Cloudflare Pages previews, so every page
+      # carries a dismissable banner saying so, stamped with the build time and
+      # linking back to the pull request.
+      # Not run for the live site, and after the artifact for it is built.
+      - name: Inject preview banner
+        if: github.event_name == 'pull_request'
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: >-
+          python scripts/inject_preview_banner.py "$(date -u '+%Y-%m-%d %H:%M UTC')"
+          --pr-url "$PR_URL" --pr-number "$PR_NUMBER"
       - name: Upload artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
