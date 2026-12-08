@@ -241,10 +241,10 @@ A more complete list of possible capabilities is listed in the [sample `trs.json
 :::{admonition} Example: Creating a TRS description
 :class: note
 
-Create `$TRS_LOCATION`. The shell fills in your key fingerprint from `$GPG_FINGERPRINT`:
+Create `$TRS_LOCATION`:
 
 ```bash
-cat > $TRS_LOCATION <<EOF
+cat > $TRS_LOCATION <<'EOF'
 {
   "rdfs:comment": "TRS that can run code without Internet access",
   "trov:hasCapability": [
@@ -254,9 +254,7 @@ cat > $TRS_LOCATION <<EOF
   "schema:description": "Fully automated TRACE server",
   "schema:url": "http://127.0.0.1/",
   "schema:email": "valid_email@my.organization.com",
-  "schema:owner": "My Organization",
-  "trov:url": "http://127.0.0.1/",
-  "trov:gpgFingerprint": "$GPG_FINGERPRINT"
+  "schema:owner": "My Organization"
 }
 EOF
 ```
@@ -264,7 +262,7 @@ EOF
 - Replace the name, e-mail address, owner and URL with your own. `schema:url` identifies your TRS, so use an address that is permanently yours.
 - Only list capabilities that your system really has.
 - A capability needs no `@id`; if you give one, it must be a full IRI.
-- `trov:url` and `trov:gpgFingerprint` are not part of the TROV vocabulary. They are here because the sample web server below reads them.
+- The signing key is not part of this file: `tro-utils` adds your public key to each TRO when it signs it.
 
 :::
 
@@ -496,7 +494,7 @@ Now we can proceed to publish the TRO.
 The organization must provide a landing page where TROs can be indexed, possibly accessed, and TRS capabilities can be viewed.
 
 - TROs themselves can reside on the organization's web server, or a trusted repository (e.g., [Zenodo](https://zenodo.org), Dataverse instances, etc.).
-- TRS capabilities should be published on the organization's web server. **This is not integrated into this example**, but see [TROV demos](https://transparency-certified.github.io/trov-demos/), in particular 
+- TRS capabilities should be published on the organization's web server. The sample server below lists them and serves the TRS description; for a fuller presentation, see [TROV demos](https://transparency-certified.github.io/trov-demos/), in particular 
   - [TRS Report](https://transparency-certified.github.io/trov-demos/demo/02-tro-examples/03-skope-lbda-processing/products/report_trs.html)
   - [A query interface  to a TRO report](https://transparency-certified.github.io/trov-demos/demo/02-tro-examples/03-skope-lbda-processing/products/report.html)
 - Optionally, when not self-hosting TROs, the organization can provide a landing page that links to the TROs hosted on other repositories.
@@ -505,7 +503,7 @@ The organization must provide a landing page where TROs can be indexed, possibly
 :::{admonition} Example: Publishing TROs and TRS all-in-one
 :class: note
 
-We are going to use a simple Flask app with a template webpage capable of listing TROs and basic info about TRS. You can download it by running the following command:
+We are going to use a simple Flask app, [trs-template](https://github.com/transparency-certified/trs-template), that lists the TROs and shows the TRS description and signing key. You can download it by running the following command:
 
 ```bash
 cd $PROJBASE
@@ -540,9 +538,11 @@ python3 app.py
 
 Webserver should be available at `http://localhost:5000/`. Stop it with {kbd}`Ctrl+C`.
 
-The server looks for the TRS description in `$TRS_LOCATION` and for your keys in `/home/ubuntu/.gnupg`. If your user is not `ubuntu`, set `GPG_HOME` to your GnuPG directory before starting it.
+The server reads the TRS description from `$TRS_LOCATION` and shows the key named by `$GPG_FINGERPRINT`, both set earlier. It looks for the key in your default GnuPG directory; set `GNUPGHOME` if you keep it elsewhere.
 
-![The sample web server, listing one TRO with links to its signature, declaration and timestamp, followed by the server ID, key fingerprint and public key](../figs/flask-sample-server-1.png)
+For each TRO, the page says whether the public key inside it is the server's key. A TRO carries the key it was signed with, so anyone checking it needs a source outside the TRO to confirm that the key is yours; this page, with the key's fingerprint, is that source.
+
+![The sample web server, listing one TRO with links to its declaration, signature and timestamp, followed by the server's identifier, capabilities, description and key](../figs/flask-sample-server-1.png)
 
 :::
 
