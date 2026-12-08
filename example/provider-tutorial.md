@@ -173,20 +173,25 @@ Use your own fingerprint, then load the settings into your current shell with `s
 (trace-server-setup)=
 ## Setting up the TRACE Server Environment
 
-The TRACE "server" environment is where the workflow is executed. This will depend greatly on the existing infrastructure, and is meant to be general. Your environment will need the tools to collect and sign the information for TROs, but can otherwise be quite variable. The section about [TRS Description](#trs-description) will capture this environment in a formal manner. 
+The TRACE "server" environment is where the workflow is executed. This will depend greatly on the existing infrastructure, and is meant to be general. Your environment needs two kinds of software: the TRACE tooling, which collects and signs the information for TROs, and whatever the analytical job itself needs, which can be quite variable. The section about [TRS Description](#trs-description) will capture this environment in a formal manner. 
 
 
 
-:::{admonition} Example: setting up
+:::{admonition} Example: TRACE tooling
 :class: attention
 
-Our example relies on R and Python for data processing, `git` for accessing user contributed code that we are going to run, and `zip` for archiving it.
+The tooling obtains the user-contributed code that we are going to run (`git`), archives it (`zip`), and records and signs the TRO (`tro-utils`, in Python, installed in the [next section](#installing-tro-utils)):
 
 ```bash
-sudo apt install -y git zip python3-pip python3-venv
+sudo apt install -y git zip
 ```
 
-The sample workflow needs R and a few R packages, all of which Ubuntu provides:
+:::
+
+:::{admonition} Example: Software for the analytical job
+:class: attention
+
+The sample workflow only needs R and a few R packages, all of which Ubuntu provides:
 
 ```bash
 sudo apt install -y r-base-core r-cran-httr r-cran-jsonlite r-cran-dplyr \
@@ -195,6 +200,7 @@ sudo apt install -y r-base-core r-cran-httr r-cran-jsonlite r-cran-dplyr \
 
 :::
 
+(installing-tro-utils)=
 ## Installing TRO-UTILS
 
 We have prepared a reference implementation in Python to simplify the generation of TROS. We suggest to use these in your TRACE server if possible. The utilities are available at [tro-utils](https://pypi.org/project/tro-utils/).
