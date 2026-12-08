@@ -265,6 +265,9 @@ Create `$TRS_LOCATION`:
 ```bash
 cat > $TRS_LOCATION <<'EOF'
 {
+  "trov:hasCapability": [
+    { "@type": "trov:CanPreventAuthorIntervention" }
+  ],
   "schema:name": "myorg-trs",
   "schema:description": "Fully automated TRACE server",
   "schema:url": "http://127.0.0.1/",
@@ -275,7 +278,8 @@ EOF
 ```
 
 - Replace the name, e-mail address, owner and URL with your own. `schema:url` identifies your TRS, so use an address that is permanently yours.
-- Only list capabilities that your system really has. This example lists none: the sample workflow downloads its data, so the system neither cuts it off from the Internet nor records its Internet access. A system that can isolate workflows would add `"trov:hasCapability": [ { "@type": "trov:CanProvideInternetIsolation" } ]`.
+- Only list capabilities that your system really has. Here, the author cannot intervene in the run: the system's operator runs the author's code, unattended. That is `trov:CanPreventAuthorIntervention`, one of the [capabilities under discussion](https://transparency-certified.github.io/trace-specification/docs/trov-vocabulary/#additional-capabilities-under-discussion) for TROV. It is not yet part of TROV 0.1 and has no matching performance attribute, so the TRO declares it, but no performance refers to it.
+- The sample workflow downloads its data, so this system neither cuts it off from the Internet nor records its Internet access. A system that can isolate workflows would also list `{ "@type": "trov:CanProvideInternetIsolation" }`.
 - A capability needs no `@id`; if you give one, it must be a full IRI.
 - The signing key is not part of this file: `tro-utils` adds your public key to each TRO when it signs it.
 
@@ -300,21 +304,6 @@ Download the repository containing the example user code for creating TRO:
 cd $PROJBASE
 git clone https://github.com/SIVACOR/sivacor-test-remove-files
 ```
-:::
-
-:::{admonition} Example: Obtaining and providing the FRED API key
-:class: attention
-
-[Request a FRED API key](https://fred.stlouisfed.org/docs/api/api_key.html) (free, with a FRED account). The script reads it from the environment variable `FRED_APIKEY`.
-
-Provide the key only in the environment, never in a file in the project directory: everything there is recorded in the TRO, and may end up in a published archive. `read -s` keeps the key off the screen and out of your shell history:
-
-```bash
-read -rs -p "FRED API key: " FRED_APIKEY; echo
-export FRED_APIKEY
-```
-
-On [SIVACOR](https://docs.sivacor.org/docs/step2-choosing-image/#advanced-settings), the key is entered as a secret in the submission form instead.
 :::
 
 ## Preparing for a TRACE-compliant workflow recording
@@ -355,6 +344,27 @@ cd ..
 
 At this point, the initial TRO has been created. The various tasks that a typical workflow requires are now executed. At the core, this means executing the user-provided research code, however, it might also entail discrete additional (manual) steps. The described workflow should be explicit about these steps, and care should be taken to ensure that TRO snapshots are made at each step of more complex workflows. 
 
+In this example, the workflow needs a FRED API key, which reaches it through an `.Renviron` file in the project.
+
+- The file is added after the initial arrangement and its archive, so neither contains it.
+- The next arrangement records only the file's hash, which does not reveal the key.
+- The file is removed again before the final arrangement, which is the one that gets published.
+
+:::{admonition} Example: Obtaining and providing the FRED API key
+:class: attention
+
+[Request a FRED API key](https://fred.stlouisfed.org/docs/api/api_key.html) (free, with a FRED account). The script reads it from the environment variable `FRED_APIKEY`. R sets the variables listed in a file `.Renviron` in the directory where it starts, so we put the key there. `read -s` keeps the key off the screen and out of your shell history:
+
+```bash
+read -rs -p "FRED API key: " FRED_APIKEY; echo
+printf 'FRED_APIKEY=%s\n' "$FRED_APIKEY" > $PROJBASE/sivacor-test-remove-files/.Renviron
+chmod 600 $PROJBASE/sivacor-test-remove-files/.Renviron
+unset FRED_APIKEY
+```
+
+Never commit an `.Renviron` file to a repository. On [SIVACOR](https://docs.sivacor.org/docs/step2-choosing-image/#advanced-settings), the key is entered as a secret in the submission form instead.
+:::
+
 :::{admonition} Example: Running the example workflow
 :class: attention
 
@@ -368,7 +378,7 @@ date +%Y-%m-%dT%H:%M:%S%z > ../end_time
 cd ..
 ```
 
-The script creates `data/sp500.json`, `data/sp500.csv` and `results/sp500.png`. Record the changes made by the user code (in `$PROJBASE`, with `trs-env` active):
+R reads the key from `.Renviron`. The script creates `data/sp500.json`, `data/sp500.csv` and `results/sp500.png`. Record the changes made by the user code (in `$PROJBASE`, with `trs-env` active):
 
 ```bash
 tro-utils --declaration $TROFILE arrangement add sivacor-test-remove-files \
@@ -388,19 +398,19 @@ Arrangement(id=arrangement/0): Before executing workflow
 Arrangement(id=arrangement/1): After executing workflow
 ```
 
-This arrangement contains the S&P 500 data, so we do not archive it: the TRO records each file's hash, which is enough to verify the files later, but not their content.
+This arrangement contains the key file and the S&P 500 data, so we do not archive it: the TRO records each file's hash, which is enough to verify the files later, but not their content.
 
 :::
 
 :::{admonition} Example: Removing files that cannot be redistributed (manual step)
 :class: attention
 
-In this case, the downloaded data in `data/` may not be redistributed. On SIVACOR, the files listed in `.sivacorignore` are removed automatically before the package is published. Here, removing them is a manual task for the operator, recorded in the TRO like any other step.
+In this case, two things must not be published: the key file `.Renviron`, and the downloaded data in `data/`, which may not be redistributed. On SIVACOR, secrets never enter the project, and the files listed in `.sivacorignore` are removed automatically before the package is published. Here, removing them is a manual task for the operator, recorded in the TRO like any other step.
 
 ```bash
 cd $PROJBASE/sivacor-test-remove-files
 date +%Y-%m-%dT%H:%M:%S%z > ../removal_start_time
-rm -r data
+rm -r .Renviron data
 date +%Y-%m-%dT%H:%M:%S%z > ../removal_end_time
 cd ..
 ```
@@ -409,7 +419,7 @@ Record the result as a third arrangement:
 
 ```bash
 tro-utils --declaration $TROFILE arrangement add sivacor-test-remove-files \
-    -m "After removing data that cannot be redistributed" -i .git
+    -m "After removing the API key and data that cannot be redistributed" -i .git
 ```
 
 Create a ZIP archive of this arrangement, which can be published:
@@ -451,7 +461,7 @@ Per the TRACE Conceptual Model, the TRO **composition** comprises all of the dig
 
 There are variety of ways to capture the compositions for both TROs. As in the current example, we can create a ZIP or [BagIt](https://en.wikipedia.org/wiki/BagIt) archive of the project directory at each stage, reflecting the different arrangements (possibly with confidential elements removed). For storage efficiency, the composition could also be managed using a version control system (e.g., Git) where each arrangement is a tag. 
 
-In the current example, the downloaded data are of this kind: arrangement 1 contains them and is recorded but not archived, while arrangements 0 and 2 are captured as ZIP archives that can be published.
+In the current example, the API key and the downloaded data are of this kind: arrangement 1 contains them and is recorded but not archived, while arrangements 0 and 2 are captured as ZIP archives that can be published.
 
 
 ## Finalizing TRO
@@ -463,7 +473,7 @@ Once the workflow is completed, the host institution might want to augment the w
 :::{admonition} Example: Adding details about the workflow execution
 :class: attention
 
-In the example and using the `tro-utils`, we will record the following information, which may not have been visible in any process logs, or may have been captured from systems logs that handle various automated processing workflows. There are two performances: running the code, and the manual removal of the data.
+In the example and using the `tro-utils`, we will record the following information, which may not have been visible in any process logs, or may have been captured from systems logs that handle various automated processing workflows. There are two performances: running the code, and the manual removal of the key and the data.
 
 ```bash
 tro-utils --declaration $TROFILE performance add \
@@ -473,7 +483,7 @@ tro-utils --declaration $TROFILE performance add \
   -A arrangement/0 \
   -M arrangement/1
 tro-utils --declaration $TROFILE performance add \
-  -m "Manually remove data that cannot be redistributed" \
+  -m "Manually remove the API key and data that cannot be redistributed" \
   -s "$(cat $PROJBASE/removal_start_time)" \
   -e "$(cat $PROJBASE/removal_end_time)" \
   -A arrangement/1 \
@@ -536,9 +546,9 @@ arrangement2.zip
 end_time
 removal_end_time
 removal_start_time
-sample_tro-2026-12-08-15-32-23.jsonld
-sample_tro-2026-12-08-15-32-23.sig
-sample_tro-2026-12-08-15-32-23.tsr
+sample_tro-2026-12-08-16-01-33.jsonld
+sample_tro-2026-12-08-16-01-33.sig
+sample_tro-2026-12-08-16-01-33.tsr
 sivacor-test-remove-files
 start_time
 ```
@@ -565,7 +575,7 @@ We are going to use a simple Flask app, [trs-template](https://github.com/transp
 
 ```bash
 cd $PROJBASE
-git clone https://github.com/transparency-certified/trs-template
+git clone --branch v1.1.0 https://github.com/transparency-certified/trs-template
 python3 -m venv ~/server-env
 source ~/server-env/bin/activate
 ```
@@ -600,7 +610,7 @@ The server reads the TRS description from `$TRS_LOCATION` and shows the key name
 
 For each TRO, the page says whether the public key inside it is the server's key. A TRO carries the key it was signed with, so anyone checking it needs a source outside the TRO to confirm that the key is yours; this page, with the key's fingerprint, is that source.
 
-![The sample web server, listing one TRO with links to its declaration, signature and timestamp, followed by the server's identifier, description and key](../figs/flask-sample-server-1.png)
+![The sample web server, listing one TRO with links to its declaration, signature and timestamp, followed by the server's identifier, capabilities, description and key](../figs/flask-sample-server-1.png)
 
 :::
 
