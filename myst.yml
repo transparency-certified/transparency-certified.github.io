@@ -63,7 +63,6 @@ project:
         - file: docs/how.md
     - file: docs/applications.md
       children:
-        - file: docs/applications-skope-integration.md
         - file: docs/applications-slurm-plugin.md
     - file: docs/researchers.md
     - file: docs/providers.md

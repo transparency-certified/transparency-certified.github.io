@@ -48,7 +48,6 @@ Collaborators at the Banco de Portugal (BPLIM), working from early TRACE specifi
 
 ## Integrations in alpha
 
-These are early work, not yet ready for production use:
+This is early work, not yet ready for production use:
 
-- [SKOPE integration](applications-skope-integration.md) (alpha)
 - [SLURM plugin](applications-slurm-plugin.md) (alpha): applying TRACE to a SLURM cluster
