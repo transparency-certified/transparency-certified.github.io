@@ -83,15 +83,31 @@ jobs:
             echo "ok=false" >> "$GITHUB_OUTPUT"
           fi
 
-      # Creates the Pages project on first use; fails harmlessly once it exists.
+      # Creates the Pages project on first use only. Asking first avoids
+      # `wrangler pages project create` failing (and annotating every run with
+      # errors) once the project exists; any other API answer stops the build.
       - name: Ensure Cloudflare Pages preview project exists
         if: steps.canpreview.outputs.ok == 'true'
-        continue-on-error: true
-        uses: cloudflare/wrangler-action@v4
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages project create ${{ env.PREVIEW_PROJECT }} --production-branch=master
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PRODUCTION_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects"
+          auth="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          status=$(curl -sS -o /dev/null -w '%{http_code}' -H "$auth" "$api/$PREVIEW_PROJECT")
+          case "$status" in
+            200) echo "Pages project $PREVIEW_PROJECT exists." ;;
+            404)
+              jq -n --arg name "$PREVIEW_PROJECT" --arg branch "$PRODUCTION_BRANCH" \
+                '{name: $name, production_branch: $branch}' |
+                curl -sS --fail-with-body -X POST -H "$auth" \
+                  -H "Content-Type: application/json" --data @- "$api"
+              echo
+              echo "Created Pages project $PREVIEW_PROJECT." ;;
+            *) echo "::error::Cloudflare API answered HTTP $status for Pages project $PREVIEW_PROJECT."
+               exit 1 ;;
+          esac
 
       - name: Deploy PR preview to Cloudflare Pages
         id: preview
