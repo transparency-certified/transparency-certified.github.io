@@ -285,3 +285,11 @@ div[data-name="outputs-container"],
 .trace-cmd {
   border-left: 4px solid var(--myst-color-info);
 }
+
+/* Provider tutorial, list of generated files: shade the TRO's files (lines
+   6-8). The code block also sets emphasize-lines: 6-8, but the theme does not
+   mark emphasized lines yet; keep both in step if the listing changes. */
+.myst-code.tro-files code > span:nth-child(n+6):nth-child(-n+8) {
+  display: block;
+  background-color: rgba(92, 165, 238, 0.18);
+}

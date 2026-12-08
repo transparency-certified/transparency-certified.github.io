@@ -54,6 +54,8 @@ project:
     - generated/**
     - README.md
     - DEPLOY-PREVIEW.md
+    # Draft taken out of the provider tutorial; not published (see the page).
+    - example/trs-template-server.md
     - _build/**
   toc:
     - file: docs/intro.md
