@@ -80,7 +80,7 @@ The TRO declaration is the authoritative record, written in JSON-LD using the [T
 (tro-signature)=
 ### Signature (`.sig`)
 
-A detached signature over the declaration file, made with the TRS's private key. It covers the declaration byte for byte: any change to the declaration, including reformatting, invalidates it. Because the declaration lists the hash of every artifact, the signature also protects the artifacts. The signature shows that the declaration has not changed; to show *who* signed it, the signing key must be checked against a source outside the TRO, such as a key the TRS publishes (see [For consumers](consumers.md)).
+A detached signature over the declaration file, made with the TRS's private key. It covers the declaration byte for byte: any change to the declaration, including reformatting, invalidates it. Because the declaration lists the hash of every artifact, the signature also covers the artifacts: a change to any artifact changes its hash, which then no longer matches the signed declaration. The signature shows that the declaration has not changed; to show *who* signed it, the signing key must be checked against a source outside the TRO, such as a key the TRS publishes (see [For consumers](consumers.md)).
 
 (tro-timestamp)=
 ### Timestamp (`.tsr`)
