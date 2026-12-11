@@ -24,7 +24,7 @@ To make this a TRACE-compliant *Trusted Research System* (TRS), we add a few com
 
 :::{figure} ../figs/TRACE-generic.png
 :width: 70%
-:alt: The same three-stage workflow, now labelled Transparent Research System (TRS). Each file stage carries a checksum (a2e45c, 1fa5ee, 9f58a1); the run step records its environment (Stata, 32GB, 8 CPU, 08:11:35) and the review step records the disclosure rules applied (Policy A, Policy B). Everything is enclosed in a TRO box with a TRACE certification seal.
+:alt: The same three-stage workflow, now labelled Transparent Research System (TRS). Each file stage has a checksum (a2e45c, 1fa5ee, 9f58a1); the run step records its environment (Stata, 32GB, 8 CPU, 08:11:35) and the review step records the disclosure rules applied (Policy A, Policy B). Everything is enclosed in a TRO box with a TRACE certification seal.
 
 Example Trusted Research System.
 :::
@@ -75,12 +75,12 @@ replication-package.zip
 (tro-declaration)=
 ### Declaration (`.jsonld`)
 
-The TRO declaration is the authoritative record, written in JSON-LD using the [TROV vocabulary](https://transparency-certified.github.io/trace-specification/docs/trov-vocabulary). It describes the TRS that assembled the TRO and its capabilities, the arrangements of files with their SHA-256 hashes, the performances that transformed one arrangement into the next, and the warrant chain linking each performance attribute to a capability. When signing with GPG, it also carries the TRS's public key (`trov:publicKey`). See the [TRO declaration format](https://transparency-certified.github.io/trace-specification/docs/tro-declaration-format).
+The TRO declaration is the authoritative record, written in JSON-LD using the [TROV vocabulary](https://transparency-certified.github.io/trace-specification/docs/trov-vocabulary). It describes the TRS that assembled the TRO and its capabilities, the arrangements of files with their SHA-256 hashes, the performances that transformed one arrangement into the next, and the warrant chain linking each performance attribute to a capability. When signing with GPG, it also includes the TRS's public key (`trov:publicKey`). See the [TRO declaration format](https://transparency-certified.github.io/trace-specification/docs/tro-declaration-format).
 
 (tro-signature)=
 ### Signature (`.sig`)
 
-A detached signature over the declaration file, made with the TRS's private key. It covers the declaration byte for byte: any change to the declaration, including reformatting, invalidates it. Because the declaration lists the hash of every artifact, the signature also protects the artifacts. The signature shows that the declaration has not changed; to show *who* signed it, the signing key must be checked against a source outside the TRO, such as a key the TRS publishes (see [For consumers](consumers.md)).
+A detached signature over the declaration file, made with the TRS's private key. It covers the declaration byte for byte: any change to the declaration, including reformatting, invalidates it. Because the declaration lists the hash of every artifact, the signature also covers the artifacts: a change to any artifact changes its hash, which then no longer matches the signed declaration. The signature shows that the declaration has not changed; to show *who* signed it, the signing key must be checked against a source outside the TRO, such as a key the TRS publishes (see [For consumers](consumers.md)).
 
 (tro-timestamp)=
 ### Timestamp (`.tsr`)
