@@ -54,6 +54,8 @@ project:
     - generated/**
     - README.md
     - DEPLOY-PREVIEW.md
+    # Draft taken out of the provider tutorial; not published (see the page).
+    - example/trs-template-server.md
     - _build/**
   toc:
     - file: docs/intro.md
@@ -62,8 +64,14 @@ project:
         - file: docs/why.md
         - file: docs/how.md
     - file: docs/applications.md
+      children:
+        - file: docs/applications-slurm-plugin.md
     - file: docs/researchers.md
     - file: docs/providers.md
+    # Step-by-step tutorial linked from the providers page: published, but not
+    # listed in the navigation.
+    - file: example/provider-tutorial.md
+      hidden: true
     - file: docs/consumers.md
     # Worked example behind the SIVACOR snippets on the consumers page: built and
     # published (stored outputs, not executed), but not listed in the navigation.

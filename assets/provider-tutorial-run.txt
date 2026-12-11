@@ -1,0 +1,11 @@
+# Measured by running the provider tutorial's workflow (Rscript main.R) in a
+# fresh ubuntu:24.04 container on 2026-12-08. Read by
+# scripts/make_tutorial_highlights.py for the diagram's performance box.
+r_version=4.3.3
+cpus=24
+mem_kb=131201776
+cpu_model=AMD Ryzen 9 3900X 12-Core Processor
+os=Ubuntu 24.04.2 LTS
+seconds=2
+start=2026-12-08T20:12:25+0000
+end=2026-12-08T20:12:27+0000

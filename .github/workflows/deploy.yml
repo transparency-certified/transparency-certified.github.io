@@ -27,13 +27,13 @@ jobs:
       contents: read
       pull-requests: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # Python, Node and the Python packages (requirements-lock.txt) are pinned
       # exactly; example/Dockerfile reproduces this environment locally.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22.23.5'
-      - uses: actions/setup-python@v4
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.13.18'
       - name: Install Python dependencies
@@ -60,7 +60,7 @@ jobs:
           --pr-url "$PR_URL" --pr-number "$PR_NUMBER"
       - name: Upload artifact
         if: github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: './_build/html'
 
@@ -83,15 +83,31 @@ jobs:
             echo "ok=false" >> "$GITHUB_OUTPUT"
           fi
 
-      # Creates the Pages project on first use; fails harmlessly once it exists.
+      # Creates the Pages project on first use only. Asking first avoids
+      # `wrangler pages project create` failing (and annotating every run with
+      # errors) once the project exists; any other API answer stops the build.
       - name: Ensure Cloudflare Pages preview project exists
         if: steps.canpreview.outputs.ok == 'true'
-        continue-on-error: true
-        uses: cloudflare/wrangler-action@v4
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages project create ${{ env.PREVIEW_PROJECT }} --production-branch=master
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PRODUCTION_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects"
+          auth="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          status=$(curl -sS -o /dev/null -w '%{http_code}' -H "$auth" "$api/$PREVIEW_PROJECT")
+          case "$status" in
+            200) echo "Pages project $PREVIEW_PROJECT exists." ;;
+            404)
+              jq -n --arg name "$PREVIEW_PROJECT" --arg branch "$PRODUCTION_BRANCH" \
+                '{name: $name, production_branch: $branch}' |
+                curl -sS --fail-with-body -X POST -H "$auth" \
+                  -H "Content-Type: application/json" --data @- "$api"
+              echo
+              echo "Created Pages project $PREVIEW_PROJECT." ;;
+            *) echo "::error::Cloudflare API answered HTTP $status for Pages project $PREVIEW_PROJECT."
+               exit 1 ;;
+          esac
 
       - name: Deploy PR preview to Cloudflare Pages
         id: preview
@@ -130,6 +146,7 @@ jobs:
     needs: build
     if: github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     permissions:
+      actions: read
       contents: read
       pages: write
       id-token: write
@@ -142,7 +159,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Setup Pages
-        uses: actions/configure-pages@v3
+        uses: actions/configure-pages@v6
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5

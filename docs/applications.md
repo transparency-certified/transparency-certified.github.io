@@ -45,3 +45,9 @@ The Bundesbank is another member of INEXDA with a research data center (RDC). As
 ## Banco de Portugal
 
 Collaborators at the Banco de Portugal (BPLIM), working from early TRACE specifications, are adding TRACE-compliant capabilities to their systems. A [presentation in December 2026](https://www.bportugal.pt/en/evento/workshop-advances-reproducible-research-ai-robust-workflows-and-confidential-data-bplim) will showcase their progress and implementation details.
+
+## Integrations in alpha
+
+This is early work, not yet ready for production use:
+
+- [SLURM plugin](applications-slurm-plugin.md) (alpha): applying TRACE to a SLURM cluster

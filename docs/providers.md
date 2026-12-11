@@ -22,4 +22,6 @@ This is a short outline for an organization that wants to implement TRACE on its
 - `tro-checks`: <https://github.com/transparency-certified/tro-checks>
 - Specification: <https://github.com/transparency-certified/trace-specification>
 
-[TODO: worked example, step by step.]
+## Tutorial
+
+The [provider tutorial](../example/provider-tutorial.md) is a worked example, step by step: set up a signing key and a TRS description, record a sample workflow with `tro-utils`, sign the TRO, and publish it.
