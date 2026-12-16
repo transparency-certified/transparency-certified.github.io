@@ -10,7 +10,7 @@ Researchers are fundamentally in a conundrum. They need to demonstrate the credi
 
 Unfortunately, TRACE cannot solve all of these issues. It is, in our opinion, fundamentally not possible with current technology to run code on personal laptops with full credibility.
 
-The fundamental paradigm underlying the TRACE trust model is that you need to rely on systems where somebody else can certify that what you created is reproducible, and thus credible. That person or institution needs to have sufficient distance from you to be credible. We believe there are many situations where this is both possible and easy.
+The fundamental paradigm underlying the TRACE trust model is that you need to rely on systems where somebody else can certify how your results were produced: on which system, and with which declared capabilities. That somebody is an institution that operates a *Trusted Research System* (TRS) at arm's length from you. It does not certify that your results are reproducible, only that [the process it controls was followed](how.md#what-a-tro-does-not-assert). The credibility of your results comes from that record, and from the institution that stands behind it. We believe there are many situations where this is both possible and easy.
 
 - Numerous computational platforms, especially those with restricted access data, work with hands-off computing. If you have to "submit" your computational job, you are working hands-off. TRACE is easy to implement, and imposes few additional requirements on such systems.
 
