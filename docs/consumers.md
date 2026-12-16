@@ -7,11 +7,12 @@ A TRO is meant to be verifiable by anyone: a journal verifying compliance with a
 
 ## Levels of verification
 
-A TRO can be verified on three levels:
+A TRO can be verified on four levels:
 
 1. **Who signed it.** The [declaration](how.md#tro-declaration)'s [signature](how.md#tro-signature) matches a key that the issuing organization, which controls the TRS, publishes.
-2. **When it was signed.** A trusted [timestamp](how.md#tro-timestamp) proves that the contents, the declaration, and its signature existed at a given time.
-3. **Whether it was manipulated.** The files a consumer sees  match the (unmodified) cryptographic hashes recorded in one of the TRO's [arrangements](https://transparency-certified.github.io/trace-specification/docs/tro-declaration-format#artifact-arrangements-trovhasarrangement). All files that were used to produce the package are present; only a few files have been removed intentionally, and are recorded as such.
+2. **When it was signed.** A trusted [timestamp](how.md#tro-timestamp) proves that the declaration and its signature existed no later than a given time.
+3. **Whether it was manipulated.** The files a consumer sees match the (unmodified) cryptographic hashes recorded in one of the TRO's [arrangements](https://transparency-certified.github.io/trace-specification/docs/tro-declaration-format#artifact-arrangements-trovhasarrangement). Files that were removed intentionally between two recorded arrangements can be identified by comparing them.
+4. **What the system vouches for.** The declaration lists the TRS's capabilities, the attributes claimed for each performance and for the TRO as a whole, and the [warrant chain](https://transparency-certified.github.io/trace-specification/docs/tro-declaration-format#the-warrant-chain) that links each attribute to a capability. Claims about how the results were produced, such as "all input data are identified", rest on this chain, not on the hashes.
 
 None of these checks requires re-running the code. A TRO comes with the declaration (`.jsonld`), its detached signature (`.sig`) and the timestamp response (`.tsr`); see the [example TRO file layout](how.md#tro-file-layout), and [TRO packages](https://transparency-certified.github.io/trace-specification/docs/tro-packages#package-contents) in the specification. In the commands below, `tro.jsonld` stands for the declaration.
 
@@ -151,7 +152,7 @@ A warning that the timestamp authority's certificate "is not a CA cert" can be i
 A warning that a certificate "has expired" can also be ignored when the verification is OK: `tro-utils` ships both the old and the current certificate of the timestamp authority, and the old one expired in March 2026.
 ::::
 
-This shows that the declaration and signature have not changed since they were timestamped. It does not show *who* signed them; that was already accomplished with the signature check. The timestamp is what keeps a TRO verifiable after the key that signed it is retired, or even revoked: it proves the signature existed while the key was still trustworthy. It also shows that the declaration was not made before or after that time, which may be important.
+This shows that the declaration and signature have not changed since they were timestamped. It does not show *who* signed them; that was already accomplished with the signature check. The timestamp is what keeps a TRO verifiable after the key that signed it is retired, or even revoked: it proves the signature existed while the key was still trustworthy. It shows that the declaration existed by that time, not when it was made: it may have been made earlier.
 
 :::{note} Example: SIVACOR timestamp check
 :class: dropdown
@@ -263,6 +264,27 @@ The removed files are still identified in the TRO by their SHA-256 hashes. The h
 ![](#sivacor-restricted-hashes)
 ::::
 
+(warrant-chain-check)=
+## What does the system vouch for? Checking capabilities and warrants
+
+Matching hashes show that the files are the ones the TRO recorded. They do not show that the TRO recorded every file that was used: code could, for example, have downloaded additional data while it ran. Whether that was possible depends on what the TRS can enforce, and on what it did enforce for this run. The declaration states this in three parts:
+
+- **Capabilities** (`trov:hasCapability`): what the TRS can enforce, such as `trov:CanProvideInternetIsolation`.
+- **Attributes**: what is claimed for a particular performance (`trov:hasPerformanceAttribute`), such as `trov:InternetIsolation`, or for the TRO as a whole (`trov:hasAttribute`), such as `trov:IdentifiesAllInputData`.
+- **Warrants** (`trov:warrantedBy`): what justifies each attribute. An attribute of the TRO is warranted by a capability, directly or through an attribute of a performance; an attribute of a performance is warranted by a capability.
+
+The capabilities and the attributes, with their warrants, can be read from the declaration with [`jq`](https://jqlang.org):
+
+```{code} bash
+:class: trace-cmd
+jq -r '.. | objects | .["trov:hasCapability"]? // empty | .[] | "\(.["@id"]): \(.["@type"])"' tro.jsonld
+jq -r '.. | objects | (.["trov:hasPerformanceAttribute"]?, .["trov:hasAttribute"]?) // empty | .[] | "\(.["@id"]): \(.["@type"]) <- \(.["trov:warrantedBy"] | [.. | .["@id"]? // empty] | join(", "))"' tro.jsonld
+```
+
+Follow each attribute you care about back to a capability, and compare the capabilities with those the organization publishes for its TRS. If an attribute is absent, the TRO makes no such claim: without `trov:IdentifiesAllInputData`, for example, do not assume that all input data are listed. The [vocabulary](https://transparency-certified.github.io/trace-specification/docs/trov-vocabulary) defines each capability and attribute.
+
+This check is a matter of judgment, not of cryptography: it shows what the organization claims and on what basis. Whether to believe it depends on your trust in the organization that operates the TRS.
+
 ## What the checks do not tell you
 
-A TRO that passes all three checks shows that the organization ran the process it describes, on the files it lists, at the time it states. It does not assert that the analysis is scientifically correct, nor that the package is complete relative to the article. See [What a TRO does not assert](how.md#what-a-tro-does-not-assert).
+A TRO that passes the first three checks is an unaltered statement by the organization, made no later than the time of the timestamp, about the files it lists. The fourth shows what that statement covers: how the organization says the results were produced, and which of its system's capabilities support that. It does not assert that the analysis is scientifically correct, nor that the package is complete relative to the article. See [What a TRO does not assert](how.md#what-a-tro-does-not-assert).
